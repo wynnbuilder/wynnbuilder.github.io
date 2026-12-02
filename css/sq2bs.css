@@ -704,3 +704,33 @@ a:hover {
         border-radius: 4px;
     }
 }
+
+.consumable-row {
+    background-color: #1c1c1c;
+    border: 1px solid #333;
+    border-radius: 4px;
+    padding: 0.35rem 0.5rem;
+    margin-bottom: 0.4rem;
+}
+
+.consu-summary {
+    display: flex;
+    gap: 0.5rem;
+    text-align: left;
+    font-size: calc(0.85 * var(--scaled-fontsize));
+    padding-top: 0.2rem;
+}
+
+.consu-summary:empty {
+    display: none;
+}
+
+.consu-type {
+    min-width: 5em;
+    flex-shrink: 0;
+}
+
+.consu-stats {
+    flex: 1 1 auto;
+    word-break: break-word;
+}

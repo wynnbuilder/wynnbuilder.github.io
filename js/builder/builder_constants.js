@@ -196,3 +196,13 @@ let raid_buff_map = new Map([
     ['Prideful', [['hpBonus', -3000], ['rDefPct', -50]]],
     ['Isolated', [['hprRaw', -375], ['mr', -10]]],
 ]);
+
+const consumable_aliases = new Map([
+    ['windyAura', 'CR-48N8N8N8N8N8NKg00'],
+    ['wateryAura', 'CR-44N4N4N4N4N4NKg00'],
+    ['fieryAura', 'CR-4yEyEyEyEyEyEKg00'],
+    ['earthlyAura', 'CR-4WEWEWEWEWEWEKg00'],
+    ['thunderAura', 'CR-4mEmEmEmEmEmEKg00'],
+    ['dragonAura', 'CR-4iPiPiPiPiPiPKg00'],
+    ['mucoidMatter', 'CR-4GxGxGxGxGxGx4h00'],
+]);

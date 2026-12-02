@@ -3,7 +3,9 @@
  */
 
 let edit_id_field_counter = 0;
-let edited_ids = []
+let edited_ids = [];
+let consumables_list = [];
+let consu_counter = 0;
 
 function populateBuildList() {
     const buildList = document.getElementById("build-choice");
@@ -276,7 +278,7 @@ let var_stats_map = new Map();
 let var_stats_rev_map = new Map();
 let var_stats_names = [];
 function init_var_stat_maps() {
-    for (let id of rolledIDs) {
+    for (let id of rolledIDs.concat(skp_order)) {
         if (idPrefixes[id]) {
             let name = idPrefixes[id].split(':')[0];
             var_stats_names.push(name);
@@ -286,8 +288,42 @@ function init_var_stat_maps() {
     }
 }
 
+function get_stat_base(stat_id, build = player_build) {
+    const idx = skp_order.indexOf(stat_id);
+    if (idx !== -1) return build?.total_item_skillpoints[idx] || 0;
+    return build?.statMap.get(stat_id) ?? 0;
+}
+
+function update_skp_bonuses() {
+    const totals = [0, 0, 0, 0, 0];
+    for (const row of edited_ids) {
+        const idx = skp_order.indexOf(row.stat_id);
+        if (idx === -1) continue;
+        const val = parseInt(row.value_elem.value, 10);
+        if (!isNaN(val)) totals[idx] += val - get_stat_base(row.stat_id);
+    }
+    for (let i = 0; i < 5; i++) {
+        const diff = totals[i] - skp_bonus[i];
+        if (diff === 0) continue;
+        skp_bonus[i] = totals[i];
+        const el = document.getElementById(skp_order[i] + '-skp');
+        el.value = (parseInt(el.value, 10) || 0) + diff;
+        skp_inputs[i].mark_dirty().update();
+    }
+}
+
+function resetEditedIDRows(build) {
+    for (const row of edited_ids) {
+        if (!row.stat_id) continue;
+        const base = get_stat_base(row.stat_id, build);
+        row.value_elem.value = base + (row.consu_delta || 0);
+        row.base_elem.textContent = "Original: " + base;
+    }
+    update_skp_bonuses();
+}
+
 function create_edited_stat() {
-    let data = {};
+    let data = { stat_id: null, consu_delta: 0 };
     let row = make_elem("div", ["row"], {style: "margin-bottom: 1rem;"});
     data.div = row;
 
@@ -327,6 +363,7 @@ function create_edited_stat() {
 
             edit_agg_node.mark_dirty().update();
         }
+        if (skp_order.includes(data.stat_id)) update_skp_bonuses();
     });
     row.appendChild(trash);
     
@@ -334,14 +371,35 @@ function create_edited_stat() {
 
     data.stat_node = null; // the single node for this row, created once
 
+    value.addEventListener("input", () => {
+        if (skp_order.includes(data.stat_id)) update_skp_bonuses();
+    });
+
     search_input.addEventListener("input", (event) => {
         const stat_id = var_stats_rev_map.get(search_input.value);
         if (!stat_id || !player_build) return;
 
+        const is_skp = skp_order.includes(stat_id);
+        data.stat_id = stat_id;
         value.id = stat_id;
         base.id = stat_id + '-base';
-        value.value = player_build.statMap.get(stat_id);
-        base.textContent = "Original: " + player_build.statMap.get(stat_id);
+        const base_val = get_stat_base(stat_id);
+        value.value = base_val + (data.consu_delta || 0);
+        base.textContent = "Original: " + base_val;
+
+        if (is_skp) {
+            if (data.stat_node) {
+                edit_agg_node.remove_link(data.stat_node);
+                edit_input_nodes.splice(edit_input_nodes.indexOf(data.stat_node), 1);
+                data.stat_node.remove_link(edit_id_output);
+                const idx = edit_id_output.notify_nodes.indexOf(data.stat_node);
+                if (idx !== -1) edit_id_output.notify_nodes.splice(idx, 1);
+                data.stat_node = null;
+                edit_agg_node.mark_dirty().update();
+            }
+            update_skp_bonuses();
+            return;
+        }
 
         // create the node only once
         if (data.stat_node === null) {
@@ -487,6 +545,106 @@ async function init() {
         }
     }
     init_var_stat_maps();
+}
+
+function resolveConsumable(raw) {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    const hash = trimmed.startsWith("CR-") ? trimmed.slice(3) : trimmed;
+    try {
+        const craft = decodeCraft({ hash });
+        const type = craft?.statMap?.get("type");
+        if (!consumableTypes.includes(type)) return null;
+        const stats = new Map();
+        const dists = craft.statMap.get("rollDist");
+        if (dists) {
+            for (const [id, dist] of dists.entries()) {
+                const val = Math.round(pmfStats(dist).mean) || 0;
+                if (val !== 0) stats.set(id, val);
+            }
+        }
+        return { type, stats };
+    } catch {
+        return null;
+    }
+}
+
+function syncConsumables() {
+    const totals = new Map();
+    for (const row of consumables_list) {
+        const res = resolveConsumable(row.input_elem.value);
+        row.summary_elem.textContent = "";
+        if (!res) {
+            row.input_elem.classList.toggle("is-invalid", row.input_elem.value.trim() !== "");
+            continue;
+        }
+        row.input_elem.classList.remove("is-invalid");
+        row.summary_elem.appendChild(make_elem("div", ["consu-type", "Crafted"], { textContent: res.type }));
+        const parts = [];
+        for (const [id, val] of res.stats.entries()) {
+            totals.set(id, (totals.get(id) || 0) + val);
+            const name = (idPrefixes[id] || id).split(":")[0];
+            parts.push(`${val > 0 ? "+" : ""}${val}${idSuffixes[id] || ""} ${name}`);
+        }
+        row.summary_elem.appendChild(make_elem("div", ["consu-stats"], { textContent: parts.join(", ") }));
+    }
+
+    if (!player_build) return;
+    const seen = new Set();
+    for (const row of edited_ids) {
+        if (!row.stat_id) continue;
+        seen.add(row.stat_id);
+        const next = totals.get(row.stat_id) || 0;
+        const diff = next - (row.consu_delta || 0);
+        if (diff === 0) continue;
+        row.value_elem.value = (parseInt(row.value_elem.value, 10) || 0) + diff;
+        row.consu_delta = next;
+        if (row.stat_node) {
+            row.stat_node.mark_dirty().update();
+        }
+    }
+    for (const [id, delta] of totals.entries()) {
+        if (seen.has(id) || !var_stats_map.has(id)) continue;
+        const row = create_edited_stat();
+        row.input_elem.value = var_stats_map.get(id);
+        row.consu_delta = delta;
+        row.input_elem.dispatchEvent(new Event("input"));
+    }
+    update_skp_bonuses();
+}
+
+function create_consumable() {
+    const row = make_elem("div", ["consumable-row"]);
+    const top = make_elem("div", ["d-flex", "align-items-center", "gap-1"]);
+    const input = make_elem("input",
+        ["border-dark", "text-light", "dark-5", "rounded", "scaled-font", "form-control", "form-control-sm"],
+        { id: "consumable-input-" + consu_counter++, type: "text", placeholder: "CR-...." }
+    );
+    const trash = make_elem("img", ["m-0", "p-0"], {
+        src: "../media/icons/trash.svg",
+        style: "height: 1.75rem; cursor: pointer;",
+    });
+    const summary = make_elem("div", ["consu-summary"]);
+    const entry = { div: row, input_elem: input, summary_elem: summary };
+
+    trash.addEventListener("click", () => {
+        consumables_list.splice(consumables_list.indexOf(entry), 1);
+        row.remove();
+        syncConsumables();
+    });
+    input.addEventListener("input", syncConsumables);
+
+    top.append(input, trash);
+    row.append(top, summary);
+    document.getElementById("consumable-container").appendChild(row);
+    consumables_list.push(entry);
+    return entry;
+}
+
+function resetConsumables() {
+    consumables_list = [];
+    document.getElementById("consumable-container").textContent = "";
+    syncConsumables();
 }
 
 window.onerror = function(message, source, lineno, colno, error) {
