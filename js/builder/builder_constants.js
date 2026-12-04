@@ -202,7 +202,14 @@ const consumable_aliases = new Map([
     ['wateryAura', 'CR-44N4N4N4N4N4NKg00'],
     ['fieryAura', 'CR-4yEyEyEyEyEyEKg00'],
     ['earthlyAura', 'CR-4WEWEWEWEWEWEKg00'],
+    //thunderAura and energeticAura intentional duplicate alias
     ['thunderAura', 'CR-4mEmEmEmEmEmEKg00'],
+    ['energeticAura', 'CR-4mEmEmEmEmEmEKg00'],
     ['dragonAura', 'CR-4iPiPiPiPiPiPKg00'],
     ['mucoidMatter', 'CR-4GxGxGxGxGxGx4h00'],
+    ['Potion of Strength', { type: 'Stat Potion', dedupType: 'statPotion:str', stats: { str: 20, mdPct: 35 } }],
+    ['Potion of Dexterity', { type: 'Stat Potion', dedupType: 'statPotion:dex', stats: { dex: 20, mdRaw: 125 } }],
+    ['Potion of Intelligence', { type: 'Stat Potion', dedupType: 'statPotion:int', stats: { int: 20, sdPct: 24 } }],
+    ['Potion of Defense', { type: 'Stat Potion', dedupType: 'statPotion:def', stats: { def: 20, hpBonus: 1875 } }],
+    ['Potion of Agility', { type: 'Stat Potion', dedupType: 'statPotion:agi', stats: { agi: 20, spd: 30 } }],
 ]);

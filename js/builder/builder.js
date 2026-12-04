@@ -64,6 +64,8 @@ function loadBuild() {
 }
 
 function resetFields(){
+    resetConsumables();
+    skp_bonus.fill(0);
     for (const i of powder_inputs) {
         setValue(i, "");
     }
@@ -323,7 +325,7 @@ function resetEditedIDRows(build) {
 }
 
 function create_edited_stat() {
-    let data = { stat_id: null, consu_delta: 0 };
+    let data = { stat_id: null, consu_delta: 0, auto_from_consu: false };
     let row = make_elem("div", ["row"], {style: "margin-bottom: 1rem;"});
     data.div = row;
 
@@ -426,44 +428,43 @@ function create_edited_stat() {
     return data;
 }
 
-function init_stat_dropdown(stat_block) {
+function init_stat_dropdown(stat_block, src = var_stats_names, showNoResults = true, extraItemClass = null, translator = (v) => v) {
     let field_choice = stat_block.input_elem;
+    const itemClasses = extraItemClass ? ["scaled-font", "search-item", extraItemClass] : ["scaled-font", "search-item"];
     stat_block.autoComplete = new autoComplete({
-        data: {
-            src: var_stats_names,
-        },  
+        data: { src },
         threshold: 0,
         selector: "#" + field_choice.id,
         wrapper: false,
         resultsList: {
             maxResults: 100,
             tabSelect: true,
-            noResults: true,
+            noResults: showNoResults,
             class: "search-box dark-7 rounded-bottom px-2 fw-bold dark-shadow-sm",
             element: (list, data) => {
                 let position = field_choice.getBoundingClientRect();
-                list.style.top = position.bottom + window.scrollY +"px";
-                list.style.left = position.x+"px";
+                list.style.top = position.bottom + window.scrollY + "px";
+                list.style.left = position.x + "px";
                 list.style.width = "fit-content";
-                list.style.maxHeight = position.height * 4 +"px";
-                list.style.whiteSpace = "nowrap"; 
-                if (!data.results.length) {
+                list.style.maxHeight = position.height * 5 + "px";
+                list.style.whiteSpace = "nowrap";
+                if (showNoResults && !data.results.length) {
                     const message = make_elem('li', ['scaled-font'], {textContent: "No results found!"});
                     list.prepend(message);
-                };
+                }
             },
         },
         resultItem: {
-            class: "scaled-font search-item",
+            class: itemClasses.join(" "),
             selected: "dark-5",
         },
         events: {
             input: {
                 selection: (event) => {
                     if (event.detail.selection.value) {
-                        event.target.value = event.detail.selection.value;
+                        event.target.value = translator(event.detail.selection.value);
                         field_choice.dispatchEvent(new Event('input'));
-                    };
+                    }
                 },
             },
         }
@@ -550,100 +551,206 @@ async function init() {
 function resolveConsumable(raw) {
     const trimmed = raw.trim();
     if (!trimmed) return null;
-    const hash = trimmed.startsWith("CR-") ? trimmed.slice(3) : trimmed;
-    try {
-        const craft = decodeCraft({ hash });
-        const type = craft?.statMap?.get("type");
-        if (!consumableTypes.includes(type)) return null;
-        const stats = new Map();
-        const dists = craft.statMap.get("rollDist");
-        if (dists) {
-            for (const [id, dist] of dists.entries()) {
-                const val = Math.round(pmfStats(dist).mean) || 0;
-                if (val !== 0) stats.set(id, val);
-            }
-        }
-        return { type, stats };
-    } catch {
-        return null;
+
+    const preset = consumable_aliases.get(trimmed);
+    if (preset && typeof preset === "object") {
+        return {
+            valid: true,
+            isCrafted: false,
+            type: preset.type,
+            dedupType: preset.dedupType,
+            stats: new Map(Object.entries(preset.stats)),
+        };
     }
+
+    const candidates = [];
+    for (const m of trimmed.matchAll(/crafter\/#(?:cr-)?([0-9A-Za-z+-]+)/gi)) {
+        candidates.push(m[1]);
+    }
+    for (const m of trimmed.matchAll(/(?:^|[^0-9A-Za-z+-])cr-([0-9A-Za-z+-]+)/gi)) {
+        candidates.push(m[1]);
+    }
+
+    for (const b64 of candidates) {
+        try {
+            const craft = decodeCraft({ hash: b64 });
+            const cType = craft?.statMap?.get("type");
+            if (!consumableTypes.includes(cType)) continue;
+            const stats = new Map();
+            const dists = craft.statMap.get("rollDist");
+            if (dists) {
+                for (const [id, dist] of dists.entries()) {
+                    const val = Math.round(pmfStats(dist).mean) || 0;
+                    if (val !== 0) stats.set(id, val);
+                }
+            }
+            return { valid: true, isCrafted: true, hash: "CR-" + b64, b64, type: cType, dedupType: cType, stats };
+        } catch {
+            continue;
+        }
+    }
+    return { valid: false };
+}
+
+function renderConsumableRow(row, res, claimed_by_type, totals) {
+    row.summary_elem.textContent = "";
+    row.input_elem.classList.remove("is-invalid");
+    if (res === null) return;
+    if (!res.valid) {
+        row.input_elem.classList.add("is-invalid");
+        row.summary_elem.appendChild(make_elem("span", ["negative"], { textContent: "Invalid crafted hash" }));
+        return;
+    }
+    if (res.isCrafted && row.input_elem.value !== res.hash) row.input_elem.value = res.hash;
+
+    if (!claimed_by_type.has(res.dedupType)) claimed_by_type.set(res.dedupType, new Set());
+    const claimed = claimed_by_type.get(res.dedupType);
+
+    const type_div = make_elem("div", ["consu-type"]);
+    if (res.isCrafted) {
+        type_div.appendChild(make_elem("a", ["Crafted", "fw-bold", "consu-link"], {
+            textContent: capitalizeFirst(res.type),
+            href: "../crafter/#" + res.b64,
+            target: "_blank",
+        }));
+    } else {
+        type_div.appendChild(make_elem("span", ["Crafted", "fw-bold"], { textContent: res.type }));
+    }
+    row.summary_elem.appendChild(type_div);
+
+    const stats_div = make_elem("div", ["consu-stats"]);
+    if (res.stats.size === 0) {
+        stats_div.appendChild(make_elem("span", ["mc-gray"], { textContent: "No rolled IDs" }));
+    } else {
+        let first = true;
+        for (const [id, val] of res.stats.entries()) {
+            const ignored = claimed.has(id);
+            if (!ignored) {
+                claimed.add(id);
+                totals.set(id, (totals.get(id) || 0) + val);
+            }
+            if (!first) stats_div.appendChild(document.createTextNode(", "));
+            first = false;
+            const name = (idPrefixes[id] || id).split(":")[0];
+            const is_good = reversedIDs.includes(id) ? val < 0 : val > 0;
+            const classes = [is_good ? "positive" : "negative"];
+            if (ignored) classes.push("consu-ignored");
+            stats_div.appendChild(make_elem("span", classes, {
+                textContent: `${val > 0 ? "+" : ""}${val}${idSuffixes[id] || ""} ${name}`,
+            }));
+        }
+    }
+    row.summary_elem.appendChild(stats_div);
 }
 
 function syncConsumables() {
+    const claimed_by_type = new Map();
     const totals = new Map();
     for (const row of consumables_list) {
-        const res = resolveConsumable(row.input_elem.value);
-        row.summary_elem.textContent = "";
-        if (!res) {
-            row.input_elem.classList.toggle("is-invalid", row.input_elem.value.trim() !== "");
-            continue;
-        }
-        row.input_elem.classList.remove("is-invalid");
-        row.summary_elem.appendChild(make_elem("div", ["consu-type", "Crafted"], { textContent: res.type }));
-        const parts = [];
-        for (const [id, val] of res.stats.entries()) {
-            totals.set(id, (totals.get(id) || 0) + val);
-            const name = (idPrefixes[id] || id).split(":")[0];
-            parts.push(`${val > 0 ? "+" : ""}${val}${idSuffixes[id] || ""} ${name}`);
-        }
-        row.summary_elem.appendChild(make_elem("div", ["consu-stats"], { textContent: parts.join(", ") }));
+        renderConsumableRow(row, resolveConsumable(row.input_elem.value), claimed_by_type, totals);
     }
 
     if (!player_build) return;
     const seen = new Set();
+    const to_remove = [];
     for (const row of edited_ids) {
         if (!row.stat_id) continue;
+        const next = seen.has(row.stat_id) ? 0 : (totals.get(row.stat_id) || 0);
         seen.add(row.stat_id);
-        const next = totals.get(row.stat_id) || 0;
         const diff = next - (row.consu_delta || 0);
-        if (diff === 0) continue;
-        row.value_elem.value = (parseInt(row.value_elem.value, 10) || 0) + diff;
-        row.consu_delta = next;
+        if (diff !== 0) {
+            row.value_elem.value = (parseInt(row.value_elem.value, 10) || 0) + diff;
+            row.consu_delta = next;
+            if (row.stat_node) row.stat_node.mark_dirty().update();
+        }
+        if (row.auto_from_consu && next === 0 && parseInt(row.value_elem.value, 10) === get_stat_base(row.stat_id)) {
+            to_remove.push(row);
+        }
+    }
+    for (const row of to_remove) {
+        edited_ids.splice(edited_ids.indexOf(row), 1);
+        row.div.remove();
         if (row.stat_node) {
-            row.stat_node.mark_dirty().update();
+            edit_agg_node.remove_link(row.stat_node);
+            edit_input_nodes.splice(edit_input_nodes.indexOf(row.stat_node), 1);
+            row.stat_node.remove_link(edit_id_output);
+            const idx = edit_id_output.notify_nodes.indexOf(row.stat_node);
+            if (idx !== -1) edit_id_output.notify_nodes.splice(idx, 1);
+            edit_agg_node.mark_dirty().update();
         }
     }
     for (const [id, delta] of totals.entries()) {
-        if (seen.has(id) || !var_stats_map.has(id)) continue;
+        if (seen.has(id) || delta === 0 || !var_stats_map.has(id)) continue;
         const row = create_edited_stat();
-        row.input_elem.value = var_stats_map.get(id);
+        row.auto_from_consu = true;
         row.consu_delta = delta;
+        row.input_elem.value = var_stats_map.get(id);
         row.input_elem.dispatchEvent(new Event("input"));
     }
     update_skp_bonuses();
 }
 
+function move_consumable(entry, delta) {
+    const old_idx = consumables_list.indexOf(entry);
+    const new_idx = old_idx + delta;
+    if (old_idx === -1 || new_idx < 0 || new_idx >= consumables_list.length) return;
+    consumables_list.splice(old_idx, 1);
+    consumables_list.splice(new_idx, 0, entry);
+    document.getElementById("consumable-container").append(...consumables_list.map(e => e.div));
+    syncConsumables();
+}
+
 function create_consumable() {
+    const entry = {};
     const row = make_elem("div", ["consumable-row"]);
+    entry.div = row;
+
     const top = make_elem("div", ["d-flex", "align-items-center", "gap-1"]);
+    const up_btn = make_elem("button", ["consu-move-btn", "consu-move-up"], { type: "button", title: "Move up" });
+    up_btn.appendChild(make_elem("img", [], { src: "../media/icons/triangle.svg" }));
+    up_btn.addEventListener("click", () => move_consumable(entry, -1));
+
+    const down_btn = make_elem("button", ["consu-move-btn", "consu-move-down"], { type: "button", title: "Move down" });
+    down_btn.appendChild(make_elem("img", [], { src: "../media/icons/triangle.svg" }));
+    down_btn.addEventListener("click", () => move_consumable(entry, 1));
+
     const input = make_elem("input",
         ["border-dark", "text-light", "dark-5", "rounded", "scaled-font", "form-control", "form-control-sm"],
-        { id: "consumable-input-" + consu_counter++, type: "text", placeholder: "CR-...." }
+        { id: "consumable-input-" + consu_counter++, type: "text", placeholder: "Consumable hash (CR-....) / crafter link" }
     );
+    entry.input_elem = input;
+
     const trash = make_elem("img", ["m-0", "p-0"], {
         src: "../media/icons/trash.svg",
         style: "height: 1.75rem; cursor: pointer;",
     });
-    const summary = make_elem("div", ["consu-summary"]);
-    const entry = { div: row, input_elem: input, summary_elem: summary };
-
     trash.addEventListener("click", () => {
         consumables_list.splice(consumables_list.indexOf(entry), 1);
         row.remove();
         syncConsumables();
     });
+
+    const summary = make_elem("div", ["consu-summary"]);
+    entry.summary_elem = summary;
     input.addEventListener("input", syncConsumables);
 
-    top.append(input, trash);
+    top.append(up_btn, down_btn, input, trash);
     row.append(top, summary);
     document.getElementById("consumable-container").appendChild(row);
     consumables_list.push(entry);
+    init_stat_dropdown(entry, Array.from(consumable_aliases.keys()), false, "Crafted", (selected) => {
+        const aliasVal = consumable_aliases.get(selected);
+        return typeof aliasVal === "string" ? aliasVal : selected;
+    });
+    input.onclick = () => { if (!input.value) entry.autoComplete?.start(); };
+    input.focus();
     return entry;
 }
 
 function resetConsumables() {
     consumables_list = [];
-    document.getElementById("consumable-container").textContent = "";
+    const container = document.getElementById("consumable-container");
+    if (container) container.textContent = "";
     syncConsumables();
 }
 

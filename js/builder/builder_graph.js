@@ -1144,9 +1144,11 @@ const radiance_node = new (class extends ComputeNode {
             }
             
             // Radiance only affects the skillpoints granted from items (and consu apparently?)
+            const build = build_node.get_value() || player_build;
             skp_order.forEach((skp, i) => {
-                if ((player_build.total_item_skillpoints[i] || 0) > 0) {
-                    ret.set(skp, Math.floor((ret.get(skp) || 0) + player_build.total_item_skillpoints[i] * (boost-1)));
+                const bonus_skp = (build.total_item_skillpoints[i] || 0) + (skp_bonus[i] || 0);
+                if (bonus_skp > 0) {
+                    ret.set(skp, Math.floor(1e-9 + (ret.get(skp) || 0) + bonus_skp * (boost-1)));
                 }
             });
             return ret;
