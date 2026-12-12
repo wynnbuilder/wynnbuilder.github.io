@@ -3931,8 +3931,8 @@
     ],
     "ids": {
       "poison": {
-        "minimum": 725,
-        "maximum": 800
+        "minimum": 475,
+        "maximum": 525
       },
       "thorns": {
         "minimum": 15,
@@ -137974,5 +137974,64 @@
       }
     ],
     "id": 190
+  },
+  {
+    "displayName": "Cursed Mandrake",
+    "name": "Cursed Mandrake",
+    "type": "ingredient",
+    "icon": {
+      "value": {
+        "id": "minecraft:potion",
+        "name": "ingredient.megaFern",
+        "customModelData": {
+          "rangeDispatch": [
+            2341
+          ]
+        }
+      },
+      "format": "attribute"
+    },
+    "emblem": "square",
+    "tier": 3,
+    "lvl": 108,
+    "skills": [
+      "ARMOURING",
+      "ALCHEMISM"
+    ],
+    "ids": {
+      "poison": {
+        "minimum": 1200,
+        "maximum": 1400
+      },
+      "int": {
+        "minimum": -10,
+        "maximum": -8
+      },
+      "healPct": {
+        "minimum": -8,
+        "maximum": -6
+      }
+    },
+    "consumableIDs": {
+      "dura": -180,
+      "charges": 0
+    },
+    "posMods": {
+      "left": 0,
+      "right": 0,
+      "above": 0,
+      "under": 0,
+      "touching": 0,
+      "notTouching": 0
+    },
+    "itemIDs": {
+      "dura": -161,
+      "strReq": 30,
+      "dexReq": 0,
+      "intReq": -20,
+      "defReq": 0,
+      "agiReq": 0
+    },
+    "id": 975
   }
 ]

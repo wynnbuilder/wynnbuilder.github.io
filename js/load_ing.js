@@ -1,4 +1,4 @@
-const ING_DB_VERSION = 56;
+const ING_DB_VERSION = 57;
 
 /*
  * Non exhaustive list of dependencies (add them here if you see them!)

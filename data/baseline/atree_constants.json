@@ -275,7 +275,7 @@
         },
         {
             "display_name": "Arrow Storm",
-            "desc": "Click Combo: LEFT-RIGHT-LEFT </br> Shoots a stream of 8 arrows, dealing significant damage to close mobs and pushing them away. </br> Mana Cost: 35 </br><span class='mc-white'>Total Damage</span>: 40% (of your DPS, per arrow)   </br>&emsp;(<span class='nDam'>Damage</span>: 35%)   </br>&emsp;(<span class='tDam'>Thunder</span>: 5%) </br>Range: 16 Blocks",
+            "desc": "Click Combo: LEFT-RIGHT-LEFT </br> Shoots a stream of 8 arrows, dealing significant damage to close mobs and pushing them away. </br> Mana Cost: 35 </br><span class='mc-white'>Total Damage</span>: 45% (of your DPS, per arrow)   </br>&emsp;(<span class='nDam'>Damage</span>: 40%)   </br>&emsp;(<span class='tDam'>Thunder</span>: 5%) </br>Range: 16 Blocks",
             "parents": [
                 "Double Shots",
                 "Cheaper Escape I"
@@ -307,7 +307,7 @@
                         {
                             "name": "Single Arrow",
                             "multipliers": [
-                                35,
+                                40,
                                 0,
                                 5,
                                 0,
@@ -765,6 +765,9 @@
                         0,
                         0,
                         1
+                    ],
+                    "ignored_mults": [
+                        "Focus"
                     ]
                 },
                 {
@@ -818,6 +821,9 @@
                         0,
                         0,
                         0
+                    ],
+                    "ignored_mults": [
+                        "Focus"
                     ]
                 },
                 {
@@ -862,6 +868,9 @@
                         0,
                         15,
                         0
+                    ],
+                    "ignored_mults": [
+                        "Focus"
                     ]
                 },
                 {
@@ -887,7 +896,6 @@
             ],
             "blockers": [
                 "Windstorm",
-                "Arrow Hurricane",
                 "Transience"
             ],
             "cost": 2,
@@ -1028,7 +1036,7 @@
         },
         {
             "display_name": "Guardian Angels",
-            "desc": "Your Arrow Shield turns into 2 sentient bows that fire at nearby enemies every 0.45s, each with 10 ammunition. (Arrow Shield will no longer push enemies away or provide resistance) </br> </br><span class='mc-white'>Total Damage</span>: 40% (of your DPS, per shot)   </br>&emsp;(<span class='nDam'>Damage</span>: 30%)   </br>&emsp;(<span class='aDam'>Air</span>: 10%) </br>Duration: 60s </br>Range: 6 Blocks",
+            "desc": "Your Arrow Shield turns into 2 sentient bows that fire at nearby enemies every 0.45s, each with 10 ammunition. Recasts add ammo, up to 20. (Arrow Shield will no longer pushes enemies away or provide resistance) </br> </br><span class='mc-white'>Total Damage</span>: 50% (of your DPS, per shot)   </br>&emsp;(<span class='nDam'>Damage</span>: 35%)   </br>&emsp;(<span class='aDam'>Air</span>: 15%) </br>Duration: 60s </br>Range: 6 Blocks",
             "archetype": "Boltslinger",
             "archetype_req": 3,
             "base_abil": "Arrow Shield",
@@ -1063,12 +1071,12 @@
                             "name": "Single Shot",
                             "type": "damage",
                             "multipliers": [
-                                30,
+                                35,
                                 0,
                                 0,
                                 0,
                                 0,
-                                10
+                                15
                             ]
                         },
                         {
@@ -1153,6 +1161,9 @@
                                 0,
                                 20,
                                 0
+                            ],
+                            "ignored_mults": [
+                                "Focus"
                             ]
                         },
                         {
@@ -1168,16 +1179,14 @@
         },
         {
             "display_name": "Focus",
-            "desc": "When hitting an aggressive enemy 5+ blocks away, gain +1 Focus. (Max 3) (Lose 50% Focus if you miss once) </br> Damage Bonus: +15% (per Focus) </br>Cooldown: 1s",
+            "desc": "When hitting an aggressive enemy 5+ blocks away, gain +1 Focus. (Max 3) (Lose 50% Focus if you miss once) </br> Your spells, sharpshooter abilities, and Main Attacks deal more damage for each Focus you have. </br> Damage Bonus: +15% (per Focus) </br>Cooldown: 1s",
             "archetype": "Sharpshooter",
             "archetype_req": 2,
             "parents": [
                 "Phantom Ray"
             ],
             "dependencies": [],
-            "blockers": [
-                "Beast Lore"
-            ],
+            "blockers": [],
             "cost": 2,
             "display": {
                 "row": 19,
@@ -1225,7 +1234,7 @@
         },
         {
             "display_name": "Windstorm",
-            "desc": "Arrow Storm will shoot +1 stream of arrows and +2 extra arrows per stream. </br> Arrow Storm gains recoil while midair. </br> </br><span class='mc-white'>Total Damage</span>: -10% (of your DPS, per arrow)   </br>&emsp;(<span class='nDam'>Damage</span>: -9%)   </br>&emsp;(<span class='tDam'>Thunder</span>: -3%)   </br>&emsp;(<span class='aDam'>Air</span>: +2%)",
+            "desc": "Arrow Storm will shoot +1 stream of arrows and +2 extra arrows per stream. </br> Arrow Storm gains recoil while midair. </br> </br><span class='mc-white'>Total Damage</span>: -13% (of your DPS, per arrow)   </br>&emsp;(<span class='nDam'>Damage</span>: -12%)   </br>&emsp;(<span class='tDam'>Thunder</span>: -3%)   </br>&emsp;(<span class='aDam'>Air</span>: +2%)",
             "base_abil": "Arrow Storm",
             "parents": [
                 "Leap",
@@ -1253,7 +1262,7 @@
                     "base_spell": 1,
                     "target_part": "Single Arrow",
                     "multipliers": [
-                        -9,
+                        -12,
                         0,
                         -3,
                         0,
@@ -1651,6 +1660,9 @@
                                 0,
                                 0,
                                 0
+                            ],
+                            "ignored_mults": [
+                                "Focus"
                             ]
                         },
                         {
@@ -1665,7 +1677,7 @@
         },
         {
             "display_name": "Leap",
-            "desc": "Leap in the direction of your movement when you double jump. </br> The distance scales with your Walk Speed. </br> </br>Cooldown: 2s",
+            "desc": "Leap in the direction of your movement when you double jump. </br> The distance scales with your Walk Speed. </br> </br>Cooldown: 1.5s",
             "archetype": "Boltslinger",
             "archetype_req": 3,
             "parents": [
@@ -1681,7 +1693,7 @@
                 "icon": "node_2"
             },
             "properties": {
-                "cooldown": 4
+                "cooldown": 1.5
             },
             "effects": []
         },
@@ -1774,6 +1786,9 @@
                                 0,
                                 0,
                                 0
+                            ],
+                            "ignored_mults": [
+                                "Focus"
                             ]
                         },
                         {
@@ -1941,7 +1956,7 @@
         },
         {
             "display_name": "Divine Intervention",
-            "desc": "Guardian Angels gain +8 additional ammunition. Whenever you cast a spell, your Guardian Angels become briefly empowered. </br> Casting Arrow Storm will cause them to shoot 1.5x faster while Arrow Storm is active </br> Casting Arrow Bomb will cause them to shoot explosive shots, dealing +25% damage. </br> </br>Duration: 3s </br>Area of Effect: 3 Blocks (Circle-Shaped)",
+            "desc": "Guardian Angels gain +5 additional ammunition and +10 maximum ammunition. </br> Casting Arrow Storm will cause them to shoot 1.5x faster while Arrow Storm is active. </br> Casting Arrow Bomb will cause them to shoot explosive shots, dealing +35% damage. </br> </br>Duration: 3s </br>Area of Effect: 3 Blocks (Circle-Shaped)",
             "archetype": "Boltslinger",
             "archetype_req": 6,
             "base_abil": "Arrow Shield",
@@ -1967,7 +1982,7 @@
                     "base_spell": 4,
                     "target_part": "Single Bow",
                     "hits": {
-                        "Single Shot": 8
+                        "Single Shot": 5
                     }
                 },
                 {
@@ -1989,7 +2004,7 @@
                         {
                             "type": "stat",
                             "name": "damMult.ArrowBombBoost:4.Single Shot",
-                            "value": 25
+                            "value": 35
                         }
                     ]
                 }
@@ -2029,6 +2044,9 @@
                         0,
                         0,
                         0
+                    ],
+                    "ignored_mults": [
+                        "Focus"
                     ]
                 },
                 {
@@ -2336,7 +2354,7 @@
         },
         {
             "display_name": "Vigilant Sentinels",
-            "desc": "Increase Guardian Angels' range and damage. </br> Casting Arrow Shield while Guardian Angels are active will also cast Buckshot. Increase Buckshot's damage. </br> </br><span class='mc-white'>Total Damage</span>: +30% (of your DPS, for Guardian Angels, per shot)   </br>&emsp;(<span class='nDam'>Damage</span>: +25%)   </br>&emsp;(<span class='fDam'>Fire</span>: +5%) </br>Range: +3 Blocks </br> </br><span class='mc-white'>Total Damage</span>: +3% (of your DPS, for Buckshot, per arrow)   </br>&emsp;(<span class='nDam'>Damage</span>: +3%)",
+            "desc": "Increase Guardian Angels' range and damage. </br> Casting Arrow Shield while Guardian Angels are active will also cast Buckshot. Increase Buckshot's damage. </br> </br><span class='mc-white'>Total Damage</span>: +35% (of your DPS, for Guardian Angels, per shot)   </br>&emsp;(<span class='nDam'>Damage</span>: +30%)   </br>&emsp;(<span class='fDam'>Fire</span>: +5%) </br>Range: +3 Blocks </br> </br><span class='mc-white'>Total Damage</span>: +4% (of your DPS, for Buckshot, per arrow)   </br>&emsp;(<span class='nDam'>Damage</span>: +4%)",
             "archetype": "Boltslinger",
             "archetype_req": 0,
             "base_abil": "Arrow Shield",
@@ -2364,7 +2382,7 @@
                     "base_spell": 4,
                     "target_part": "Single Shot",
                     "multipliers": [
-                        25,
+                        30,
                         0,
                         0,
                         0,
@@ -2377,7 +2395,7 @@
                     "base_spell": 4,
                     "target_part": "Single Buckshot Arrow",
                     "multipliers": [
-                        3,
+                        4,
                         0,
                         0,
                         0,
@@ -2417,6 +2435,9 @@
                         0,
                         0,
                         0
+                    ],
+                    "ignored_mults": [
+                        "Focus"
                     ]
                 },
                 {
@@ -2432,7 +2453,7 @@
         },
         {
             "display_name": "Call of the Hound",
-            "desc": "Arrow Storm summons a Hound that will attack aggressive enemies every 0.25s and drag them towards your traps. </br> </br><span class='mc-white'>Total Damage</span>: 40% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: 40%) </br>Duration: 15s </br>Vision: 18 Blocks (Circle-Shaped)",
+            "desc": "Arrow Storm summons a Hound that will attack aggressive enemies every 0.25s and drag them towards your traps. </br> </br><span class='mc-white'>Total Damage</span>: 50% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: 50%) </br>Duration: 40s </br>Vision: 18 Blocks (Circle-Shaped)",
             "archetype": "Trapper",
             "archetype_req": 4,
             "base_abil": "Arrow Shield",
@@ -2453,7 +2474,7 @@
             },
             "properties": {
                 "vision": 18,
-                "duration": 60,
+                "duration": 40,
                 "houndCount": 1
             },
             "effects": [
@@ -2466,12 +2487,15 @@
                         {
                             "name": "Single Hit",
                             "multipliers": [
-                                40,
+                                50,
                                 0,
                                 0,
                                 0,
                                 0,
                                 0
+                            ],
+                            "ignored_mults": [
+                                "Focus"
                             ]
                         },
                         {
@@ -2705,7 +2729,7 @@
         },
         {
             "display_name": "Shrapnel Bomb",
-            "desc": "Arrow Bomb's explosion will fling 25 shrapnel, dealing damage in a large area. (Each enemy can only be hit by three shrapnel) </br> </br><span class='mc-white'>Total Damage</span>: 100% (of your DPS, per shrapnel)   </br>&emsp;(<span class='nDam'>Damage</span>: 80%)   </br>&emsp;(<span class='eDam'>Earth</span>: 20%)",
+            "desc": "Arrow Bomb's explosion will fling 32 shrapnel, dealing damage in a large area. (Each enemy can only be hit by four shrapnel) </br> </br><span class='mc-white'>Total Damage</span>: 100% (of your DPS, per shrapnel)   </br>&emsp;(<span class='nDam'>Damage</span>: 80%)   </br>&emsp;(<span class='eDam'>Earth</span>: 20%)",
             "archetype": "Boltslinger",
             "archetype_req": 2,
             "base_abil": "Arrow Bomb",
@@ -2723,7 +2747,7 @@
                 "icon": "node_2"
             },
             "properties": {
-                "bombs": 25,
+                "bombs": 32,
                 "shrapnel_hits": 0
             },
             "effects": [
@@ -2744,7 +2768,7 @@
                     "type": "stat_scaling",
                     "slider": true,
                     "slider_name": "Shrapnel Hits",
-                    "slider_max": 3,
+                    "slider_max": 4,
                     "output": {
                         "type": "prop",
                         "name": "shrapnel_hits",
@@ -2868,7 +2892,6 @@
                 "Windstorm"
             ],
             "blockers": [
-                "Phantom Ray"
             ],
             "cost": 2,
             "display": {
@@ -2943,9 +2966,7 @@
             "dependencies": [
                 "Call of the Hound"
             ],
-            "blockers": [
-                "Focus"
-            ],
+            "blockers": [],
             "cost": 1,
             "display": {
                 "row": 37,
@@ -3068,9 +3089,9 @@
         },
         {
             "display_name": "Pyrotechnics",
-            "desc": "Arrow Bomb and Grape Bomb become much hotter, increasing the damage of their explosion. </br> </br><span class='mc-white'>Total Damage</span>: 65% (of your DPS, for Arrow Bomb)   </br>&emsp;(<span class='nDam'>Damage</span>: 45%)   </br>&emsp;(<span class='fDam'>Fire</span>: 20%) </br> </br><span class='mc-white'>Total Damage</span>: 25% (of your DPS, for Grape Bomb)   </br>&emsp;(<span class='nDam'>Damage</span>: 15%)   </br>&emsp;(<span class='fDam'>Fire</span>: 10%)",
+            "desc": "Arrow Bomb and Grape Bomb become much hotter, increasing the damage of their explosion. </br> </br><span class='mc-white'>Total Damage</span>: 80% (of your DPS, for Arrow Bomb)   </br>&emsp;(<span class='nDam'>Damage</span>: 55%)   </br>&emsp;(<span class='fDam'>Fire</span>: 25%) </br> </br><span class='mc-white'>Total Damage</span>: 35% (of your DPS, for Grape Bomb)   </br>&emsp;(<span class='nDam'>Damage</span>: 20%)   </br>&emsp;(<span class='fDam'>Fire</span>: 15%)",
             "archetype": "Boltslinger",
-            "archetype_req": 5,
+            "archetype_req": 7,
             "base_abil": "Arrow Bomb",
             "parents": [
                 "Wild Light",
@@ -3094,11 +3115,11 @@
                     "base_spell": 3,
                     "target_part": "Arrow Bomb",
                     "multipliers": [
-                        45,
+                        55,
                         0,
                         0,
                         0,
-                        20,
+                        25,
                         0
                     ]
                 },
@@ -3108,11 +3129,11 @@
                     "target_part": "Grape Bomb",
                     "behavior": "modify",
                     "multipliers": [
+                        20,
+                        0,
+                        0,
+                        0,
                         15,
-                        0,
-                        0,
-                        0,
-                        10,
                         0
                     ]
                 }
@@ -3417,6 +3438,9 @@
                         0,
                         0,
                         0
+                    ],
+                    "ignored_mults": [
+                        "Focus"
                     ]
                 },
                 {
@@ -3458,7 +3482,7 @@
         },
         {
             "display_name": "Sniffer Dog",
-            "desc": "Your Hound has a 15% chance to dig up a Trap when attacking enemies. </br> </br>Cooldown: 1s",
+            "desc": "Your Hound has a 100% chance to dig up an Explosive Trap when attacking enemies. </br> </br>Cooldown: 1.5s",
             "archetype": "Trapper",
             "archetype_req": 12,
             "parents": [
@@ -3592,7 +3616,7 @@
         },
         {
             "display_name": "Shrieking Arrows",
-            "desc": "Arrow Storm and Phantom Ray will deal additional damage. </br> </br><span class='mc-white'>Total Damage</span>: +8% (of your DPS, per arrow)   </br>&emsp;(<span class='nDam'>Damage</span>: +6%)   </br>&emsp;(<span class='tDam'>Thunder</span>: +1%)   </br>&emsp;(<span class='aDam'>Air</span>: +1%) </br> </br><span class='mc-white'>Total Damage</span>: +6% (of your DPS, per ray)   </br>&emsp;(<span class='nDam'>Damage</span>: +4%)   </br>&emsp;(<span class='wDam'>Water</span>: +2%)",
+            "desc": "Arrow Storm and Phantom Ray will deal additional damage. </br> </br><span class='mc-white'>Total Damage</span>: +3% (of your DPS, per arrow)   </br>&emsp;(<span class='nDam'>Damage</span>: +1%)   </br>&emsp;(<span class='tDam'>Thunder</span>: +1%)   </br>&emsp;(<span class='aDam'>Air</span>: +1%) </br> </br><span class='mc-white'>Total Damage</span>: +6% (of your DPS, per ray)   </br>&emsp;(<span class='nDam'>Damage</span>: +4%)   </br>&emsp;(<span class='wDam'>Water</span>: +2%)",
             "archetype": "Boltslinger",
             "base_abil": "Arrow Storm",
             "parents": [
@@ -3618,7 +3642,7 @@
                     "target_part": "Single Arrow",
                     "behavior": "modify",
                     "multipliers": [
-                        6,
+                        1,
                         0,
                         1,
                         0,
@@ -3774,6 +3798,9 @@
                                 0,
                                 600,
                                 0
+                            ],
+                            "ignored_mults": [
+                                "Focus"
                             ]
                         }
                     ]
@@ -3879,7 +3906,7 @@
         },
         {
             "display_name": "Controlled Blast",
-            "desc": "Your Explosive Traps will not be triggered by enemies until Patient Hunter is fully charged and will not get replaced by new ones. </br> Sneaking will allow you to select an area. </br> Cast Arrow Bomb while sneaking to detonate all Explosive Traps inside of it. </br> </br>Trap Duration: -10s </br>Range: 40 Blocks </br>Area of Effect: 6 Blocks (Circle-Shaped)",
+            "desc": "Patient Hunter is 1.5x as effective and prevents your Explosive Traps from being triggered by enemies until it's fully charged. </br> Sneaking will allow you to select an area. </br> Cast Arrow Bomb while sneaking to detonate all Explosive Traps inside of it. Explosive Traps within range do not get replaced by new ones. </br> </br>Range: 40 Blocks </br>Area of Effect: 8 Blocks (Circle-Shaped)",
             "archetype": "Trapper",
             "parents": [
                 "Patient Hunter"
@@ -3895,15 +3922,43 @@
                 "icon": "node_1"
             },
             "properties": {
-                "trap_duration": -10,
                 "range": 40,
-                "aoe": 6
+                "aoe": 8
             },
-            "effects": []
+            "effects": [
+                {
+                    "type": "stat_scaling",
+                    "slider": true,
+                    "slider_name": "Trap Wait Time",
+                    "behavior": "modify",
+                    "slider_max": 0,
+                    "output": {
+                        "type": "stat",
+                        "name": "damMult.Basaltic:7.Trap Damage"
+                    },
+                    "scaling": [
+                        10
+                    ]
+                },
+                {
+                    "type": "stat_scaling",
+                    "slider": true,
+                    "slider_name": "Trap Wait Time",
+                    "behavior": "modify",
+                    "slider_max": 0,
+                    "output": {
+                        "type": "stat",
+                        "name": "damMult.Basaltic:7.Line Damage Tick"
+                    },
+                    "scaling": [
+                        10
+                    ]
+                }
+            ]
         },
         {
             "display_name": "Rusted Maw",
-            "desc": "Casting Arrow Shield launches a Bear Trap that clamps down on enemies when activated, locking them in place, damaging them and inflicting +4s of Bleeding (Max 6s). (Max 1 Trap) </br> Bleeding enemies take damage every 0.5s. </br> </br><span class='mc-white'>Total Damage</span>: 400% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: 335%)   </br>&emsp;(<span class='eDam'>Earth</span>: 65%) </br> </br><span class='mc-white'>Total Damage</span>: 60% (of your DPS, from Bleeding)   </br>&emsp;(<span class='nDam'>Damage</span>: 60%) </br>Effect: 100% Slowness to Enemies </br>Duration: 1.5s </br>Area of Effect: 2.5 Blocks (Circle-Shaped) </br>Cooldown: 3s",
+            "desc": "Casting Arrow Shield launches a Bear Trap that clamps down on enemies when activated, locking them in place, damaging them and inflicting +4s of Bleeding (Max 6s). (Max 1 Trap) </br> Bleeding enemies take damage every 0.5s. </br> </br><span class='mc-white'>Total Damage</span>: 600% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: 470%)   </br>&emsp;(<span class='eDam'>Earth</span>: 130%) </br> </br><span class='mc-white'>Total Damage</span>: 60% (of your DPS, from Bleeding)   </br>&emsp;(<span class='nDam'>Damage</span>: 60%) </br>Effect: 100% Slowness to Enemies </br>Duration: 1.5s </br>Area of Effect: 2.5 Blocks (Circle-Shaped) </br>Cooldown: 3s",
             "archetype": "Trapper",
             "archetype_req": 5,
             "parents": [
@@ -3934,12 +3989,15 @@
                     "base_spell": 4,
                     "target_part": "Bear Trap Damage",
                     "multipliers": [
-                        335,
-                        65,
+                        470,
+                        130,
                         0,
                         0,
                         0,
                         0
+                    ],
+                    "ignored_mults": [
+                        "Focus"
                     ]
                 },
                 {
@@ -3957,6 +4015,9 @@
                                 0,
                                 0,
                                 0
+                            ],
+                            "ignored_mults": [
+                                "Focus"
                             ]
                         },
                         {
@@ -4026,7 +4087,7 @@
         },
         {
             "display_name": "Barbed Barrage",
-            "desc": "Your Arrow Storm now inflicts enemies with Bleeding for +0.5s per hit. (Max 6s). </br> Bleeding enemies take damage every 0.5s, take increased damage from your Beasts, and are prioritized by them. </br> </br><span class='mc-white'>Total Damage</span>: 60% (of your DPS, from Bleeding)   </br>&emsp;(<span class='nDam'>Damage</span>: 60%) </br>Effect: +20% Damage Bonus to Pets",
+            "desc": "Your Arrow Storm now inflicts enemies with Bleeding for +0.5s per hit. (Max 6s). </br> Bleeding enemies take damage every 0.5s, take increased damage from your Beasts, and are prioritized by them. </br> </br><span class='mc-white'>Total Damage</span>: 60% (of your DPS, from Bleeding)   </br>&emsp;(<span class='nDam'>Damage</span>: 60%) </br>Effect: +30% Damage Bonus to Beasts",
             "archetype": "Trapper",
             "archetype_req": 0,
             "parents": [
@@ -4061,6 +4122,9 @@
                                 0,
                                 0,
                                 0
+                            ],
+                            "ignored_mults": [
+                                "Focus"
                             ]
                         },
                         {
@@ -4079,17 +4143,17 @@
                         {
                             "type": "stat",
                             "name": "damMult.BarbedBarrage:8.Single Hit",
-                            "value": 20
+                            "value": 30
                         },
                         {
                             "type": "stat",
                             "name": "damMult.BarbedBarrage:9.Single Hit",
-                            "value": 20
+                            "value": 30
                         },
                         {
                             "type": "stat",
                             "name": "damMult.BarbedBarrage:10.Single Hit",
-                            "value": 20
+                            "value": 30
                         }
                     ]
                 }
@@ -4097,7 +4161,7 @@
         },
         {
             "display_name": "Garrote",
-            "desc": "Enemies take 100% increased damage from Tangled Traps when it reaches maximum slow. </br> Increase your maximum Explosive Traps by +2.",
+            "desc": "Enemies take 50% increased damage from Tangled Traps when it reaches maximum slow. </br> Increase your maximum Explosive Traps by +2.",
             "archetype": "Trapper",
             "base_abil": "Basaltic Trap",
             "parents": [
@@ -4108,11 +4172,11 @@
                 "Tangled Traps"
             ],
             "blockers": [],
-            "cost": 2,
+            "cost": 1,
             "display": {
                 "row": 43,
                 "col": 5,
-                "icon": "node_2"
+                "icon": "node_1"
             },
             "properties": {},
             "effects": [
@@ -4132,7 +4196,7 @@
                     "base_spell": 7,
                     "target_part": "Max Slow Wire DPS",
                     "hits": {
-                        "Wire DPS": 2
+                        "Wire DPS": 1.5
                     }
                 }
             ]
@@ -4154,7 +4218,8 @@
             "properties": {
                 "aoe": 4,
                 "range": 3,
-                "hits": 1
+                "hits": 1,
+                "crush_aoe_mult": 1
             },
             "effects": [
                 {
@@ -4850,7 +4915,8 @@
                 "icon": "node_2"
             },
             "properties": {
-                "crush_mult": 1.6
+                "crush_mult": 0.6,
+                "crush_aoe_mult": 0.5
             },
             "effects": [
                 {
@@ -4860,17 +4926,6 @@
                     "hits": {
                         "Bash Hit": "Bash.crush_mult"
                     }
-                },
-                {
-                    "type": "raw_stat",
-                    "bonuses": [
-                        {
-                            "type": "prop",
-                            "abil": "Bash",
-                            "name": "hits",
-                            "value": -1
-                        }
-                    ]
                 }
             ]
         },
@@ -5571,7 +5626,7 @@
         },
         {
             "display_name": "Sacred Surge",
-            "desc": "Gain the ability to unleash a Sacred Surge. Whenever any of your spells or abilities are triggered, increase your Holy Power by 1. </br> Uppercut will spend 25 Holy Power to smite hit enemies with holy energy, dealing extra damage. </br> </br><span class='mc-white'>Total Damage</span>: 375% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: 285%)   </br>&emsp;(<span class='wDam'>Water</span>: 50%)   </br>&emsp;(<span class='aDam'>Air</span>: 40%)",
+            "desc": "Gain the ability to unleash a Sacred Surge. Whenever any of your spells or abilities are triggered, increase your Holy Power by 1. </br> Uppercut will spend 25 Holy Power to smite hit enemies with holy energy, dealing extra damage. </br> </br><span class='mc-white'>Total Damage</span>: 325% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: 255%)   </br>&emsp;(<span class='wDam'>Water</span>: 40%)   </br>&emsp;(<span class='aDam'>Air</span>: 30%)",
             "archetype": "Paladin",
             "archetype_req": 6,
             "parents": [
@@ -5613,17 +5668,17 @@
                         {
                             "type": "stat",
                             "name": "nConvBase:3.Smite Damage",
-                            "value": 285
+                            "value": 255
                         },
                         {
                             "type": "stat",
                             "name": "wConvBase:3.Smite Damage",
-                            "value": 50
+                            "value": 40
                         },
                         {
                             "type": "stat",
                             "name": "aConvBase:3.Smite Damage",
-                            "value": 40
+                            "value": 30
                         }
                     ]
                 }
@@ -5696,7 +5751,7 @@
         },
         {
             "display_name": "Sparkling Hope",
-            "desc": "Deals damage to all nearby enemies every time you heal 5% of your max health. (Max 20 activations within 4s) </br> </br><span class='mc-white'>Total Damage</span>: 60% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: 40%)   </br>&emsp;(<span class='wDam'>Water</span>: 10%)   </br>&emsp;(<span class='fDam'>Fire</span>: 10%) </br>Area of Effect: 6 Blocks (Circle-Shaped)",
+            "desc": "Deals damage to all nearby enemies every time you heal 4% of your max health. (Max 20 activations within 4s) </br> </br><span class='mc-white'>Total Damage</span>: 60% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: 40%)   </br>&emsp;(<span class='wDam'>Water</span>: 10%)   </br>&emsp;(<span class='fDam'>Fire</span>: 10%) </br>Area of Effect: 6 Blocks (Circle-Shaped)",
             "parents": [
                 "Crushing Blow",
                 "Rejuvenating Skin"
@@ -6357,17 +6412,40 @@
             "effects": [
                 {
                     "type": "stat_scaling",
+                    "slider": false,
+                    "round": false,
+                    "inputs": [
+                        {
+                            "type": "prop",
+                            "abil": "Bash",
+                            "name": "crush_aoe_mult"
+                        }
+                    ],
+                    "output": {
+                        "type": "prop",
+                        "abil": "Bash",
+                        "name": "aoe",
+                        "mult": true
+                    },
+                    "scaling": [
+                        1
+                    ]
+                },
+                {
+                    "type": "stat_scaling",
                     "slider": true,
                     "slider_name": "Corrupted",
                     "output": {
                         "type": "prop",
                         "abil": "Bash",
-                        "name": "aoe"
+                        "name": "aoe",
+                        "mult": true
                     },
                     "scaling": [
-                        0.04
+                        0.01
                     ],
-                    "max": 1.6
+                    "base": 1,
+                    "max": 1.4
                 }
             ]
         },
@@ -6493,6 +6571,7 @@
             "display_name": "Massacre",
             "desc": "While Corrupted, hitting an enemy with your Main Attack will add +1.5% Corruption, per second. (Powder Specials always add +3%)",
             "base_abil": 999,
+            "archetype_req": 5,
             "parents": [
                 "Boiling Blood"
             ],
@@ -6820,7 +6899,7 @@
         },
         {
             "display_name": "Consecration",
-            "desc": "Sacred Surge grants +0.3 Holy Power for every spell or ability triggered and deals increased damage. </br> </br><span class='mc-white'>Total Damage</span>: +250% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: +200%)   </br>&emsp;(<span class='wDam'>Water</span>: +25%)   </br>&emsp;(<span class='aDam'>Air</span>: +25%)",
+            "desc": "Sacred Surge grants +0.3 Holy Power for every spell or ability triggered and deals increased damage. </br> </br><span class='mc-white'>Total Damage</span>: +230% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: +190%)   </br>&emsp;(<span class='wDam'>Water</span>: +20%)   </br>&emsp;(<span class='aDam'>Air</span>: +20%)",
             "archetype": "Paladin",
             "parents": [
                 "Radiance"
@@ -6844,17 +6923,17 @@
                         {
                             "type": "stat",
                             "name": "nConvBase:3.Smite Damage",
-                            "value": 200
+                            "value": 190
                         },
                         {
                             "type": "stat",
                             "name": "wConvBase:3.Smite Damage",
-                            "value": 25
+                            "value": 20
                         },
                         {
                             "type": "stat",
                             "name": "aConvBase:3.Smite Damage",
-                            "value": 25
+                            "value": 20
                         }
                     ]
                 }
@@ -7187,13 +7266,6 @@
                             "name": "hits",
                             "mult": true,
                             "value": "War Scream.pressure_bash_hits"
-                        },
-                        {
-                            "type": "prop",
-                            "abil": "Bash",
-                            "name": "crush_mult",
-                            "mult": true,
-                            "value": 2
                         }
                     ]
                 },
@@ -7415,6 +7487,7 @@
             "display_name": "Spectacle",
             "desc": "Increase Fireworks' and Comet's damage. </br> </br><span class='mc-white'>Total Damage</span>: +60% (of your DPS, to Fireworks)   </br>&emsp;(<span class='nDam'>Damage</span>: +30%)   </br>&emsp;(<span class='tDam'>Thunder</span>: +30%) </br> </br><span class='mc-white'>Total Damage</span>: +120% (of your DPS, to Comet)   </br>&emsp;(<span class='nDam'>Damage</span>: +60%)   </br>&emsp;(<span class='eDam'>Earth</span>: +60%)",
             "base_abil": "Uppercut",
+            "archetype_req": 5,
             "parents": [
                 "Ecstasy"
             ],
@@ -7628,7 +7701,7 @@
         },
         {
             "display_name": "Buried Light",
-            "desc": "Casting Bash while sneaking will consume  25 Holy Power to summon a beam  of light which slowly moves forward, damaging enemies every 0.5s. </br> </br><span class='mc-white'>Total Damage</span>: 400% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: 280%)   </br>&emsp;(<span class='fDam'>Fire</span>: 60%)   </br>&emsp;(<span class='tDam'>Thunder</span>: 60%) </br>Area of Effect: 5 Blocks (Circle-Shaped) </br>Duration: 8s </br>Cooldown: 8s",
+            "desc": "Casting Bash while sneaking will consume  25 Holy Power to summon a beam  of light which slowly moves forward, damaging enemies every 0.5s. </br> </br><span class='mc-white'>Total Damage</span>: 350% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: 250%)   </br>&emsp;(<span class='fDam'>Fire</span>: 50%)   </br>&emsp;(<span class='tDam'>Thunder</span>: 50%) </br>Area of Effect: 5 Blocks (Circle-Shaped) </br>Duration: 8s </br>Cooldown: 8s",
             "archetype": "Paladin",
             "parents": [
                 "Shine"
@@ -7655,11 +7728,11 @@
                         {
                             "name": "Damage per Tick",
                             "multipliers": [
-                                280,
+                                250,
                                 0,
-                                60,
+                                50,
                                 0,
-                                60,
+                                50,
                                 0
                             ]
                         },
@@ -7889,7 +7962,7 @@
         },
         {
             "display_name": "Judgement",
-            "desc": "Click Combo: F </br> Call upon a blade from the heavens that deals damage upon impact and grants buffs to nearby allies. </br> </br><span class='mc-white'>Total Damage</span>: 5000% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: 3500%)   </br>&emsp;(<span class='fDam'>Fire</span>: 1000%)   </br>&emsp;(<span class='eDam'>Earth</span>: 500%) </br>Area of Effect: 12 Blocks (Circle-Shaped) </br>Effects: +20% Damage Bonus to Allies             +20% Resistance Bonus to Allies             +40% ID Effectiveness to Allies </br>Duration: 15s </br> Activate abilities or take damage to charge your Ultimate Meter to 100%",
+            "desc": "Click Combo: F </br> Call upon a blade from the heavens that deals damage upon impact and grants buffs to nearby allies. </br> </br><span class='mc-white'>Total Damage</span>: 5000% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: 3500%)   </br>&emsp;(<span class='fDam'>Fire</span>: 1000%)   </br>&emsp;(<span class='eDam'>Earth</span>: 500%) </br>Area of Effect: 10 Blocks (Circle-Shaped) </br>Effects: +20% Damage Bonus to Allies             +20% Resistance Bonus to Allies             +40% ID Effectiveness to Allies </br>Duration: 15s </br> Activate abilities or take damage to charge your Ultimate Meter to 100%",
             "archetype": "Paladin",
             "archetype_req": 17,
             "parents": [
@@ -8670,7 +8743,7 @@
         },
         {
             "display_name": "Sunshower",
-            "desc": "Heal emits a strong light, damaging nearby enemies. </br> Arcane Transfer will damage nearby enemies when transferring 30+ Mana. </br> </br><span class='mc-white'>Total Damage</span>: 100% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: 70%)   </br>&emsp;(<span class='wDam'>Water</span>: 30%)",
+            "desc": "Heal emits a strong light, damaging nearby enemies every 0.25s. </br> Arcane Transfer will damage nearby enemies when transferring 30+ Mana, and deals 2s worth of damage instantly. </br> </br><span class='mc-white'>Total Damage</span>: 25% (of your DPS, per hit)   </br>&emsp;(<span class='nDam'>Damage</span>: 15%)   </br>&emsp;(<span class='wDam'>Water</span>: 10%) </br>Duration: 2s",
             "archetype": "Light Bender",
             "base_abil": "Heal",
             "parents": [
@@ -8687,20 +8760,30 @@
                 "col": 1,
                 "icon": "node_2"
             },
-            "properties": {},
+            "properties": {
+                "sunshower_hits": 8
+            },
             "effects": [
                 {
                     "type": "add_spell_prop",
                     "base_spell": 1,
                     "target_part": "Sunshower Damage",
                     "multipliers": [
-                        70,
+                        15,
                         0,
                         0,
-                        30,
+                        10,
                         0,
                         0
                     ]
+                },
+                {
+                    "type": "add_spell_prop",
+                    "base_spell": 1,
+                    "target_part": "Total Sunshower Damage",
+                    "hits": {
+                        "Sunshower Damage": "Heal.sunshower_hits"
+                    }
                 }
             ]
         },
@@ -8743,7 +8826,7 @@
         },
         {
             "display_name": "Distortion",
-            "desc": "Hitting an enemy with Etheric Slash grants up to +20 Distortion per 4s. </br> Each Distortion gives +1 Raw Damage and decays at a rate of -1 per second, increasing as you gain Distortion.",
+            "desc": "Hitting an enemy with Etheric Slash grants up to +20 Distortion per 4s. </br> Each Distortion gives +1 Raw Damage and decays at a rate of -1.5 per second, increasing as you gain Distortion.",
             "archetype": "Riftwalker",
             "archetype_req": 2,
             "parents": [
@@ -8800,7 +8883,7 @@
         },
         {
             "display_name": "Ophanim",
-            "desc": "When casting Meteor, instead summon 2 orbs of light with 200 Health that will attack when you use your Main Attack. </br> When they damage an enemy, they lose 20% of their Health. They can be healed back. </br> Mana Cost: +30 </br><span class='mc-white'>Total Damage</span>: 120% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: 90%)   </br>&emsp;(<span class='wDam'>Water</span>: 15%)   </br>&emsp;(<span class='tDam'>Thunder</span>: 15%) </br>Range: 22 Blocks",
+            "desc": "When casting Meteor, instead summon 2 orbs of light with 40% of your max health that will attack when you use your Main Attack. </br> When they damage an enemy, they lose 12% of their health. They can be healed back. </br> Mana Cost: +30 </br><span class='mc-white'>Total Damage</span>: 140% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: 100%)   </br>&emsp;(<span class='wDam'>Water</span>: 20%)   </br>&emsp;(<span class='tDam'>Thunder</span>: 20%) </br>Range: 22 Blocks",
             "archetype": "Light Bender",
             "archetype_req": 2,
             "parents": [
@@ -8810,7 +8893,6 @@
                 "Meteor"
             ],
             "blockers": [
-                "Void Acceleration",
                 "Psychokinesis",
                 "Meteor Shower"
             ],
@@ -8821,8 +8903,9 @@
                 "icon": "node_3"
             },
             "properties": {
-                "health": 200,
-                "num_orbs": 2
+                "health": 0.4,
+                "num_orbs": 2,
+                "orb_dps_mult": 5
             },
             "effects": [
                 {
@@ -8834,10 +8917,10 @@
                         {
                             "name": "Per Orb",
                             "multipliers": [
-                                90,
+                                100,
                                 0,
-                                15,
-                                15,
+                                20,
+                                20,
                                 0,
                                 0
                             ]
@@ -8851,7 +8934,7 @@
                         {
                             "name": "Total Orb DPS",
                             "hits": {
-                                "Per Melee (max)": 1.25
+                                "Per Orb": "Ophanim.orb_dps_mult"
                             }
                         }
                     ]
@@ -9182,7 +9265,7 @@
             "cost": 1,
             "display": {
                 "row": 20,
-                "col": 4,
+                "col": 5,
                 "icon": "node_0"
             },
             "properties": {},
@@ -9374,29 +9457,6 @@
             ]
         },
         {
-            "display_name": "Resilient Light",
-            "desc": "Increases the health of Ophanim's orbs by +800 and reduces the damage they take when attacking by -5%.",
-            "archetype": "Light Bender",
-            "archetype_req": 0,
-            "base_abil": "Ophanim",
-            "parents": [
-                "Orphion's Pulse",
-                "Meteor Shower"
-            ],
-            "dependencies": [
-                "Ophanim"
-            ],
-            "blockers": [],
-            "cost": 1,
-            "display": {
-                "row": 24,
-                "col": 1,
-                "icon": "node_0"
-            },
-            "properties": {},
-            "effects": []
-        },
-        {
             "display_name": "Snake Nest",
             "desc": "Ice Snake will summon 3 snakes. </br> Frozen Tornado will summon 3 tornados. (Enemies cannot be damaged by multiple tornados or snakes at the same time.) </br> </br><span class='mc-white'>Total Damage</span>: +50% (of your DPS, for Ice Snake)   </br>&emsp;(<span class='nDam'>Damage</span>: +35%)   </br>&emsp;(<span class='wDam'>Water</span>: +15%) </br><span class='mc-white'>Total Damage</span>: +20% (of your DPS, for Frozen Tornado)   </br>&emsp;(<span class='nDam'>Damage</span>: +15%)   </br>&emsp;(<span class='wDam'>Water</span>: +5%)",
             "base_abil": "Ice Snake",
@@ -9499,8 +9559,7 @@
                 "Vacuokinesis",
                 "Orphion's Pulse",
                 "Snake Nest",
-                "Arcane Restoration",
-                "Cheaper Ice Snake"
+                "Arcane Restoration"
             ],
             "dependencies": [
                 "Distortion"
@@ -9512,7 +9571,7 @@
             "cost": 2,
             "display": {
                 "row": 23,
-                "col": 4,
+                "col": 5,
                 "icon": "node_4"
             },
             "properties": {
@@ -9574,7 +9633,7 @@
         },
         {
             "display_name": "Orphion's Pulse",
-            "desc": "Heal becomes slower and stronger, pulsing 2 more times for greater healing. </br> </br>Pulse Self Heal: 25% (of your max health) </br>Duration: 3s </br>Delay: 3.3s (per pulse)",
+            "desc": "Heal becomes slower and stronger, pulsing 2 more times for greater healing. </br> </br>Pulse Self Heal: 25% (of your max health) </br>Duration: 2.5s </br>Delay: 2.8s (per pulse)",
             "archetype": "Light Bender",
             "archetype_req": 5,
             "base_abil": "Heal",
@@ -9596,7 +9655,8 @@
             },
             "properties": {
                 "aoe": 5,
-                "rate": -0.1875
+                "rate": -0.1428571429,
+                "sunshower_hits": 2
             },
             "effects": [
                 {
@@ -9657,7 +9717,7 @@
             "cost": 1,
             "display": {
                 "row": 24,
-                "col": 3,
+                "col": 1,
                 "icon": "node_0"
             },
             "properties": {},
@@ -9684,9 +9744,9 @@
             "archetype_req": 7,
             "base_abil": "Distortion",
             "parents": [
+                "Orphion's Pulse",
                 "Meteor Shower",
-                "Arcane Speed",
-                "Incandescence"
+                "Arcane Speed"
             ],
             "dependencies": [
                 "Distortion"
@@ -9893,7 +9953,7 @@
             "cost": 2,
             "display": {
                 "row": 22,
-                "col": 3,
+                "col": 4,
                 "icon": "node_2"
             },
             "properties": {},
@@ -10062,7 +10122,9 @@
             "parents": [
                 "Larger Mana Bank II"
             ],
-            "dependencies": [],
+            "dependencies": [
+                "Arcane Transfer"
+            ],
             "blockers": [],
             "cost": 2,
             "display": {
@@ -10213,13 +10275,15 @@
         },
         {
             "display_name": "Frost Dragon's Breath",
-            "desc": "Ice Snake being casted by Chaos Explosion will instead spew forth a cone of icy breath, dealing damage and granting +4 Mana Bank per hit every 0.25s. </br> The duration increases by +1.5s with each subsequent cast. </br> </br><span class='mc-white'>Total Damage</span>: +200% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: +160%)   </br>&emsp;(<span class='wDam'>Water</span>: +40) </br>Duration: 1.5s (Max 10s) </br>Area of Effect: 1-5 Blocks (Cone-Shaped) </br>Range: 10 Blocks",
+            "desc": "Ice Snake being casted by Chaos Explosion will instead spew forth a cone of icy breath, dealing damage and granting +4 Mana Bank per hit every 0.25s. </br> The duration increases by +1.5s with each subsequent cast. </br> </br><span class='mc-white'>Total Damage</span>: +200% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: +160%)   </br>&emsp;(<span class='wDam'>Water</span>: +40%) </br>Duration: 1.5s (Max 10s) </br>Area of Effect: 1-5 Blocks (Cone-Shaped) </br>Range: 10 Blocks",
             "base_abil": "Ice Snake",
             "parents": [
                 "Chaos Explosion",
                 "Arcane Power"
             ],
-            "dependencies": [],
+            "dependencies": [
+                "Chaos Explosion"
+            ],
             "blockers": [],
             "cost": 2,
             "display": {
@@ -10259,7 +10323,7 @@
         },
         {
             "display_name": "Searing Light",
-            "desc": "Increase the damage of Sunshower. </br> </br><span class='mc-white'>Total Damage</span>: +80% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: +50%)   </br>&emsp;(<span class='wDam'>Water</span>: +20%)   </br>&emsp;(<span class='fDam'>Fire</span>: +10%)",
+            "desc": "Increase the damage of Sunshower. </br> Sunshower now deals damage every 0.15s, but only lasts for 60% of Heal's duration. </br> </br><span class='mc-white'>Total Damage</span>: +25% (of your DPS, per hit)   </br>&emsp;(<span class='nDam'>Damage</span>: +15%)   </br>&emsp;(<span class='wDam'>Water</span>: +5%)   </br>&emsp;(<span class='fDam'>Fire</span>: +5%)",
             "archetype": "Light Bender",
             "base_abil": "Heal",
             "parents": [
@@ -10283,11 +10347,11 @@
                     "base_spell": 1,
                     "target_part": "Sunshower Damage",
                     "multipliers": [
-                        50,
+                        15,
                         0,
                         0,
-                        20,
-                        10,
+                        5,
+                        5,
                         0
                     ]
                 }
@@ -10403,16 +10467,13 @@
         {
             "display_name": "Devitalize",
             "desc": "Heal and Arcane Transfer weaken nearby enemies. </br> You gain +5 Distortion for every enemy weakened. (Up to +15) </br> </br>Effect: -15% Damage Bonus to Enemies </br>Duration: 6s </br>Cooldown: 6s",
-            "base_abil": "Distortion",
             "archetype": "Riftwalker",
-            "archetype_req": 3,
+            "archetype_req": 1,
             "parents": [
                 "Influx Shift",
                 "Everlasting Light"
             ],
-            "dependencies": [
-                "Distortion"
-            ],
+            "dependencies": [],
             "blockers": [],
             "cost": 2,
             "display": {
@@ -10437,7 +10498,7 @@
         },
         {
             "display_name": "Everlasting Light",
-            "desc": "Increase the health of your orbs from Ophanim by +3000.",
+            "desc": "Increase the health of your orbs from Ophanim by +10% and reduce the damage they take when attacking by -2%.",
             "base_abil": "Ophanim",
             "archetype": "Light Bender",
             "archetype_req": 0,
@@ -10446,7 +10507,7 @@
                 "Devitalize"
             ],
             "dependencies": [
-                "Resilient Light"
+                "Ophanim"
             ],
             "blockers": [],
             "cost": 1,
@@ -10483,7 +10544,7 @@
         },
         {
             "display_name": "Void Acceleration",
-            "desc": "Double Meteor's speed and increase its damage. </br> Meteor Shower summons meteors +25% faster. </br> </br><span class='mc-white'>Total Damage</span>: +110% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: +75%)   </br>&emsp;(<span class='aDam'>Air</span>: +35%)",
+            "desc": "Double Meteor's speed and increase its damage. </br> Meteor Shower summons meteors +25% faster. </br> Increase Ophanim's damage and increase its speed by 25%. </br> </br><span class='mc-white'>Total Damage</span>: +110% (of your DPS, for Meteor)   </br>&emsp;(<span class='nDam'>Damage</span>: +75%)   </br>&emsp;(<span class='aDam'>Air</span>: +35%) </br> </br><span class='mc-white'>Total Damage</span>: +40% (of your DPS, for Ophanim)   </br>&emsp;(<span class='nDam'>Damage</span>: +30%)   </br>&emsp;(<span class='aDam'>Air</span>: +10%)",
             "base_abil": "Meteor",
             "parents": [
                 "Influx Shift"
@@ -10491,9 +10552,7 @@
             "dependencies": [
                 "Meteor"
             ],
-            "blockers": [
-                "Ophanim"
-            ],
+            "blockers": [],
             "cost": 1,
             "display": {
                 "row": 32,
@@ -10506,6 +10565,7 @@
                     "type": "add_spell_prop",
                     "target_part": "Meteor Damage",
                     "base_spell": 3,
+                    "behavior": "modify",
                     "multipliers": [
                         75,
                         0,
@@ -10513,6 +10573,20 @@
                         0,
                         0,
                         35
+                    ]
+                },
+                {
+                    "type": "add_spell_prop",
+                    "target_part": "Per Orb",
+                    "base_spell": 3,
+                    "behavior": "modify",
+                    "multipliers": [
+                        30,
+                        0,
+                        0,
+                        0,
+                        0,
+                        10
                     ]
                 },
                 {
@@ -10530,7 +10604,7 @@
         },
         {
             "display_name": "Divination",
-            "desc": "Increases your maximum orbs from Ophanim by +3 and reduces their damage. </br> </br><span class='mc-white'>Total Damage</span>: -30% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: -20%)   </br>&emsp;(<span class='wDam'>Water</span>: -5%)   </br>&emsp;(<span class='tDam'>Thunder</span>: -5%)",
+            "desc": "Increases your maximum orbs from Ophanim by +3 and reduces their damage. </br> </br><span class='mc-white'>Total Damage</span>: -35% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: -25%)   </br>&emsp;(<span class='wDam'>Water</span>: -5%)   </br>&emsp;(<span class='tDam'>Thunder</span>: -5%)",
             "base_abil": "Ophanim",
             "archetype": "Light Bender",
             "archetype_req": 0,
@@ -10555,7 +10629,7 @@
                     "base_spell": 3,
                     "target_part": "Per Orb",
                     "multipliers": [
-                        -20,
+                        -25,
                         0,
                         -5,
                         -5,
@@ -10604,6 +10678,18 @@
                     "base_spell": 1,
                     "target_part": "Sunflare Healing per Second",
                     "power": 0.05
+                },
+                {
+                    "type": "raw_stat",
+                    "toggle": "Activate Sunflare",
+                    "bonuses": [
+                        {
+                            "type": "prop",
+                            "abil": "Ophanim",
+                            "name": "orb_dps_mult",
+                            "value": 4.5
+                        }
+                    ]
                 }
             ]
         },
@@ -11079,7 +11165,7 @@
             "display_name": "Dawn",
             "archetype": "Light Bender",
             "archetype_req": 17,
-            "desc": "Click Combo: F </br> Channel the power of Orphion and summon the sun itself above you. </br> The Sun will summon solar wisps that move outwards, damaging all enemies and healing all allies in their path. (Wisp can only hit the same enemy once every 0.1s.) </br> </br><span class='mc-white'>Total Damage</span>: 400% (of your DPS, per Wisp)   </br>&emsp;(<span class='nDam'>Damage</span>: 275%)   </br>&emsp;(<span class='fDam'>Fire</span>: 125%) </br>Total Heal: 10% (of max health) </br>Area of Effect: 3 Blocks (Circle-Shaped) </br>Range: 24 Blocks </br>Duration: 10s </br> Activate abilities or heal to charge your Ultimate Meter to 100%",
+            "desc": "Click Combo: F </br> Channel the power of Orphion and summon the sun itself above you. </br> The Sun will summon solar wisps that move outwards, damaging all enemies and healing all allies in their path. (Wisp can only hit the same enemy once every 0.5s.) </br> </br><span class='mc-white'>Total Damage</span>: 400% (of your DPS, per Wisp)   </br>&emsp;(<span class='nDam'>Damage</span>: 275%)   </br>&emsp;(<span class='fDam'>Fire</span>: 125%) </br>Total Heal: 10% (of max health) </br>Area of Effect: 3 Blocks (Circle-Shaped) </br>Range: 24 Blocks </br>Duration: 10s </br> Activate abilities or heal to charge your Ultimate Meter to 100%",
             "parents": [
                 "Gleam"
             ],
@@ -12647,11 +12733,11 @@
             "blockers": [
                 "Duplicity"
             ],
-            "cost": 2,
+            "cost": 1,
             "display": {
                 "row": 20,
                 "col": 8,
-                "icon": "node_2"
+                "icon": "node_1"
             },
             "properties": {
                 "bombCount": 2
@@ -13306,6 +13392,10 @@
                         },
                         {
                             "type": "stat",
+                            "name": "damMult.EchoCast:1.Space Glide Damage"
+                        },
+                        {
+                            "type": "stat",
                             "name": "damMult.EchoCast:4.Per Tick"
                         },
                         {
@@ -13504,8 +13594,8 @@
             "archetype": "Acrobat",
             "archetype_req": 0,
             "parents": [
-                "Cheaper Spin Attack II",
-                "Cheaper Dash II"
+                "Cheaper Dash II",
+                "Cheaper Spin Attack II"
             ],
             "dependencies": [
                 "Swan Dive"
@@ -15430,7 +15520,7 @@
                         {
                             "name": "Single Beam",
                             "multipliers": [
-                                34,
+                                35,
                                 0,
                                 0,
                                 0,
@@ -16116,7 +16206,7 @@
         },
         {
             "display_name": "Mystic Masks",
-            "desc": "When casting Uproot, instead wear one of the Mystic Masks. (Shift + Uproot to equip the previous mask) </br> Lunatic: +15% Damage Bonus to Self    -15% Resistance Bonus to Self </br> Heretic: +40% Walk Speed to Self    -10% Damage Bonus to Self </br> Fanatic: +20% Resistance Bonus to Self    -25% Walk Speed to Self",
+            "desc": "When casting Uproot, instead wear one of the Mystic Masks. (Shift + Uproot to equip the previous mask) </br> Lunatic: +15% Damage Bonus to Self<br>&emsp;&emsp;&emsp;&emsp;-15% Resistance Bonus to Self </br>Heretic: +40% Walk Speed to Self<br>&emsp;&emsp;&emsp;&emsp;-10% Damage Bonus to Self </br> Fanatic: +20% Resistance Bonus to Self<br>&emsp;&emsp;&emsp;&emsp;-25% Walk Speed to Self",
             "base_abil": "Uproot",
             "archetype": "Ritualist",
             "archetype_req": 2,
@@ -16855,7 +16945,7 @@
         },
         {
             "display_name": "Artist's Immersion",
-            "desc": "Your Masks reduce the cost of different spells based on the active Mask. </br> Lunatic: -35% Aura Cost Heretic: -50% Haul Cost Fanatic: -65% Totem Cost",
+            "desc": "Your Masks reduce the cost of different spells based on the active Mask. </br> Lunatic: -35% Aura Cost <br> Heretic: -50% Haul Cost <br> Fanatic: -65% Totem Cost",
             "base_abil": "Uproot",
             "archetype": "Ritualist",
             "archetype_req": 6,
@@ -17658,7 +17748,7 @@
         },
         {
             "display_name": "Sanguine Strike",
-            "desc": "Your Main Attack will now inflict enemies with Bleeding for +3s. </br> Bleeding enemies take damage every 0.5s. Bleeding damage dealt within Totem's range also adds +0.8 points to your Blood Pool. </br> </br><span class='mc-white'>Total Damage</span>: 60% (of your DPS, from Bleeding)   </br>&emsp;(<span class='nDam'>Damage</span>: 60%) </br>Cooldown: 2s (per enemy)",
+            "desc": "Your Main Attack will now inflict enemies with Bleeding for +3s. (Max 6s) </br> Bleeding enemies take damage every 0.5s. Bleeding damage dealt within Totem's range also adds +0.8 points to your Blood Pool. </br> </br><span class='mc-white'>Total Damage</span>: 60% (of your DPS, from Bleeding)   </br>&emsp;(<span class='nDam'>Damage</span>: 60%) </br>Cooldown: 2s (per enemy)",
             "parents": [
                 "Blood Rite",
                 "Acid Rain"
@@ -18776,7 +18866,7 @@
         },
         {
             "display_name": "Fortified Formation",
-            "desc": "If your health drops to 50% or less, your Effigies protect you until you are above 70% health again. </br> While protected, you take reduced damage and your Effigies strike back at attackers every 2s. </br> </br><span class='mc-white'>Total Damage</span>: 300% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: 180%)   </br>&emsp;(<span class='fDam'>Fire</span>: 80%)   </br>&emsp;(<span class='tDam'>Thunder</span>: 40%) </br>Effect: 50% Resistance Bonus to Self </br>Duration: 10s </br>Cooldown: 10s",
+            "desc": "If your health drops to 50% or less, your Effigies protect you until you are above 70% health again. </br> While protected, you take reduced damage and your Effigies strike back at attackers every 2s. </br> </br><span class='mc-white'>Total Damage</span>: 300% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: 180%)   </br>&emsp;(<span class='fDam'>Fire</span>: 80%)   </br>&emsp;(<span class='tDam'>Thunder</span>: 40%) </br>Effect: 50% Resistance Bonus to Self </br>Duration: 10s",
             "archetype": "Summoner",
             "base_abil": "Crimson Effigy",
             "parents": [

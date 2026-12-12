@@ -242,7 +242,8 @@ const wynn_version_names = [
     '2.2.3.0',
     '2.2.4.0',
     '2.2.5.0',
-    '2.2.6.0'
+    '2.2.6.0',
+    '2.2.7.0'
 ];
 
 const WYNN_VERSION_LATEST = wynn_version_names.length - 1;

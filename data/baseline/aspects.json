@@ -7,7 +7,7 @@
       "tiers": [
         {
           "threshold": 1,
-          "description": "Increase your maximum Traps by +2.",
+          "description": "Increase your maximum Explosive Traps by +2.",
           "abilities": [
             {
               "base_abil": "Basaltic Trap",
@@ -20,7 +20,7 @@
         },
         {
           "threshold": 15,
-          "description": "Increase your maximum Traps by +3.",
+          "description": "Increase your maximum Explosive Traps by +3.",
           "abilities": [
             {
               "base_abil": "Basaltic Trap",
@@ -33,7 +33,7 @@
         },
         {
           "threshold": 75,
-          "description": "Increase your maximum Traps by +4.",
+          "description": "Increase your maximum Explosive Traps by +4.",
           "abilities": [
             {
               "base_abil": "Basaltic Trap",
@@ -531,6 +531,19 @@
       "tiers": [
         {
           "threshold": 1,
+          "description": "Shrapnel Bomb gains +5 shrapnel.",
+          "abilities": [
+            {
+              "base_abil": "Arrow Bomb",
+              "properties": {
+                "bombs": 5
+              },
+              "effects": []
+            }
+          ]
+        },
+        {
+          "threshold": 5,
           "description": "Shrapnel Bomb gains +8 shrapnel.",
           "abilities": [
             {
@@ -543,26 +556,13 @@
           ]
         },
         {
-          "threshold": 5,
-          "description": "Shrapnel Bomb gains +14 shrapnel.",
-          "abilities": [
-            {
-              "base_abil": "Arrow Bomb",
-              "properties": {
-                "bombs": 14
-              },
-              "effects": []
-            }
-          ]
-        },
-        {
           "threshold": 30,
-          "description": "Shrapnel Bomb gains +18 shrapnel.",
+          "description": "Shrapnel Bomb gains +11 shrapnel.",
           "abilities": [
             {
               "base_abil": "Arrow Bomb",
               "properties": {
-                "bombs": 18
+                "bombs": 11
               },
               "effects": []
             }
@@ -570,12 +570,12 @@
         },
         {
           "threshold": 150,
-          "description": "Shrapnel Bomb gains +22 shrapnel.",
+          "description": "Shrapnel Bomb gains +13 shrapnel.",
           "abilities": [
             {
               "base_abil": "Arrow Bomb",
               "properties": {
-                "bombs": 22
+                "bombs": 13
               },
               "effects": []
             }
@@ -1383,7 +1383,7 @@
       "tiers": [
         {
           "threshold": 1,
-          "description": "Guardian Angels gain +4 ammunition.",
+          "description": "Guardian Angels gain +3 additional ammunition and +6 maximum ammunition.",
           "abilities": [
             {
               "base_abil": "Arrow Shield",
@@ -1393,7 +1393,7 @@
                   "base_spell": 4,
                   "target_part": "Single Bow",
                   "hits": {
-                    "Single Shot": 4
+                    "Single Shot": 3
                   },
                   "behavior": "modify"
                 }
@@ -1403,7 +1403,27 @@
         },
         {
           "threshold": 15,
-          "description": "Guardian Angels gain +7 ammunition.",
+          "description": "Guardian Angels gain +5 additional ammunition and +10 maximum ammunition.",
+          "abilities": [
+            {
+              "base_abil": "Arrow Shield",
+              "effects": [
+                {
+                  "type": "add_spell_prop",
+                  "base_spell": 4,
+                  "target_part": "Single Bow",
+                  "hits": {
+                    "Single Shot": 5
+                  },
+                  "behavior": "modify"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "threshold": 75,
+          "description": "Guardian Angels gain +7 additional ammunition and +14 maximum ammunition.",
           "abilities": [
             {
               "base_abil": "Arrow Shield",
@@ -1414,26 +1434,6 @@
                   "target_part": "Single Bow",
                   "hits": {
                     "Single Shot": 7
-                  },
-                  "behavior": "modify"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "threshold": 75,
-          "description": "Guardian Angels gain +9 ammunition.",
-          "abilities": [
-            {
-              "base_abil": "Arrow Shield",
-              "effects": [
-                {
-                  "type": "add_spell_prop",
-                  "base_spell": 4,
-                  "target_part": "Single Bow",
-                  "hits": {
-                    "Single Shot": 9
                   },
                   "behavior": "modify"
                 }
@@ -1570,17 +1570,17 @@
         },
         {
           "threshold": 5,
-          "description": "Reduces Sniffer Dog's cooldown by -0.25s.",
+          "description": "Reduces Sniffer Dog's cooldown by -0.3s.",
           "abilities": []
         },
         {
           "threshold": 30,
-          "description": "Reduces Sniffer Dog's cooldown by -0.35s.",
+          "description": "Reduces Sniffer Dog's cooldown by -0.4s.",
           "abilities": []
         },
         {
           "threshold": 150,
-          "description": "Reduces Sniffer Dog's cooldown by -0.4s.",
+          "description": "Reduces Sniffer Dog's cooldown by -0.5s.",
           "abilities": []
         }
       ],
@@ -1819,29 +1819,6 @@
                 "aoe": 0.5
               },
               "effects": []
-            },
-            {
-              "base_abil": "Bash",
-              "dependencies": [
-                "Massive Bash"
-              ],
-              "properties": {},
-              "effects": [
-                {
-                  "type": "stat_scaling",
-                  "slider": true,
-                  "slider_name": "Corrupted",
-                  "output": {
-                    "type": "prop",
-                    "abil": "Bash",
-                    "name": "aoe"
-                  },
-                  "scaling": [
-                    0.005
-                  ],
-                  "max": 0.2
-                }
-              ]
             }
           ]
         },
@@ -1855,29 +1832,6 @@
                 "aoe": 0.9
               },
               "effects": []
-            },
-            {
-              "base_abil": "Bash",
-              "dependencies": [
-                "Massive Bash"
-              ],
-              "properties": {},
-              "effects": [
-                {
-                  "type": "stat_scaling",
-                  "slider": true,
-                  "slider_name": "Corrupted",
-                  "output": {
-                    "type": "prop",
-                    "abil": "Bash",
-                    "name": "aoe"
-                  },
-                  "scaling": [
-                    0.009
-                  ],
-                  "max": 0.36
-                }
-              ]
             }
           ]
         },
@@ -1891,29 +1845,6 @@
                 "aoe": 1.3
               },
               "effects": []
-            },
-            {
-              "base_abil": "Bash",
-              "dependencies": [
-                "Massive Bash"
-              ],
-              "properties": {},
-              "effects": [
-                {
-                  "type": "stat_scaling",
-                  "slider": true,
-                  "slider_name": "Corrupted",
-                  "output": {
-                    "type": "prop",
-                    "abil": "Bash",
-                    "name": "aoe"
-                  },
-                  "scaling": [
-                    0.013
-                  ],
-                  "max": 0.52
-                }
-              ]
             }
           ]
         },
@@ -1927,29 +1858,6 @@
                 "aoe": 1.5
               },
               "effects": []
-            },
-            {
-              "base_abil": "Bash",
-              "dependencies": [
-                "Massive Bash"
-              ],
-              "properties": {},
-              "effects": [
-                {
-                  "type": "stat_scaling",
-                  "slider": true,
-                  "slider_name": "Corrupted",
-                  "output": {
-                    "type": "prop",
-                    "abil": "Bash",
-                    "name": "aoe"
-                  },
-                  "scaling": [
-                    0.015
-                  ],
-                  "max": 0.6
-                }
-              ]
             }
           ]
         }
@@ -1965,22 +1873,22 @@
       "tiers": [
         {
           "threshold": 1,
-          "description": "Sparkling Hope requires -0.75% healing to activate.",
+          "description": "Sparkling Hope requires -0.5% healing to activate.",
           "abilities": []
         },
         {
           "threshold": 5,
-          "description": "Sparkling Hope requires -1.5% healing to activate.",
+          "description": "Sparkling Hope requires -0.8% healing to activate.",
           "abilities": []
         },
         {
           "threshold": 30,
-          "description": "Sparkling Hope requires -2% healing to activate.",
+          "description": "Sparkling Hope requires -1.2% healing to activate.",
           "abilities": []
         },
         {
           "threshold": 150,
-          "description": "Sparkling Hope requires -2.5% healing to activate.",
+          "description": "Sparkling Hope requires -1.5% healing to activate.",
           "abilities": []
         }
       ],
@@ -2340,7 +2248,7 @@
         },
         {
           "threshold": 5,
-          "description": "Mantle of the Bovemists gains +2 charges. </br> Sacred Surge spends -5 Holy Power to activate.",
+          "description": "Mantle of the Bovemists gains +2 charges. </br> Sacred Surge and Buried Light spend -5 Holy Power to activate.",
           "abilities": [
             {
               "base_abil": "Mantle of the Bovemists",
@@ -2353,7 +2261,7 @@
         },
         {
           "threshold": 15,
-          "description": "Mantle of the Bovemists gains +3 charges. </br> Sacred Surge spends -5 Holy Power to activate.",
+          "description": "Mantle of the Bovemists gains +3 charges. </br> Sacred Surge and Buried Light spend -5 Holy Power to activate.",
           "abilities": [
             {
               "base_abil": "Mantle of the Bovemists",
@@ -2478,7 +2386,7 @@
                 "pressure_rainbow_uppercut": 8,
                 "pressure_neutral_uppercut": 50,
                 "pressure_bash_hits": 0.5,
-                "pressure_scream_boost": 3
+                "pressure_scream_boost": 2
               },
               "effects": []
             }
@@ -3552,12 +3460,12 @@
       "tiers": [
         {
           "threshold": 1,
-          "description": "Arcane Speed gains +1% speed per cast and +6% maximum speed.",
+          "description": "Arcane Speed grants +1% walk speed per cast and +5% maximum speed.",
           "abilities": [
             {
               "base_abil": "Heal",
               "properties": {
-                "speed_boost": 6
+                "speed_boost": 5
               },
               "effects": []
             }
@@ -3565,12 +3473,12 @@
         },
         {
           "threshold": 5,
-          "description": "Arcane Speed gains +2% speed per cast and +9% maximum speed.",
+          "description": "Arcane Speed grants +2% walk speed per cast and +10% maximum speed.",
           "abilities": [
             {
               "base_abil": "Heal",
               "properties": {
-                "speed_boost": 9
+                "speed_boost": 10
               },
               "effects": []
             }
@@ -3578,12 +3486,12 @@
         },
         {
           "threshold": 30,
-          "description": "Arcane Speed gains +3% speed per cast and +12% maximum speed.",
+          "description": "Arcane Speed grants +3% walk speed per cast and +15% maximum speed.",
           "abilities": [
             {
               "base_abil": "Heal",
               "properties": {
-                "speed_boost": 12
+                "speed_boost": 15
               },
               "effects": []
             }
@@ -3591,12 +3499,12 @@
         },
         {
           "threshold": 150,
-          "description": "Arcane Speed gains +4% speed per cast and +15% maximum speed.",
+          "description": "Arcane Speed grants +4% walk speed per cast and +20% maximum speed.",
           "abilities": [
             {
               "base_abil": "Heal",
               "properties": {
-                "speed_boost": 15
+                "speed_boost": 20
               },
               "effects": []
             }

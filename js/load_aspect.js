@@ -1,4 +1,4 @@
-let ASPECT_DB_VERSION = 51;
+let ASPECT_DB_VERSION = 52;
 let aspects = {};
 
 // Map<className, Map<string, AspectSpec>>

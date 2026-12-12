@@ -17,7 +17,7 @@ let armor_powder_node = new (class extends ComputeNode {
     }
 })();
 
-const damageMultipliers = new Map([["totem", 0.15], ["warscream", 0.0], ["emboldeningcry", 0.0], ["fortitude", 0.3], ["hauntingfanatic", 0.0], ["hauntinglunatic", 0.0], ["chantlunatic", 0.2], ["eldritchcall", 0.0]]);
+const damageMultipliers = new Map([["totem", 0.15], ["warscream", 0.0], ["emboldeningcry", 0.0], ["fortitude", 0.3], ["hauntingfanatic", 0.0], ["hauntinglunatic", 0.0], ["chantlunatic", 0.2], ["eldritchcall", 0.0], ["ivyrootmamba", 0.0], ["coursingrestraints", 0.0]]);
 
 let boosts_node = new (class extends ComputeNode {
     constructor() { super('builder-boost-input'); }
@@ -39,9 +39,18 @@ let boosts_node = new (class extends ComputeNode {
                     // But still competes with other boosts, see calculateSpellDamage.
                     res.set('damMult.Strength', 8); 
                 }
-                else if (key === "hauntingfanatic") { vuln_boost += .12 }
-                else if (key === "hauntinglunatic") { weaken_boost = .15 }
-                else if (key === "eldritchcall") { weaken_boost = .2 }
+                else if (key === "hauntingfanatic" || key === "coursingrestraints") {
+                    vuln_boost = Math.max(vuln_boost, .12);
+                }
+                else if (key === "hauntinglunatic" || key === "ivyrootmamba") {
+                    weaken_boost = Math.max(weaken_boost, .15);
+                }
+                else if (key === "eldritchcall") {
+                    weaken_boost = Math.max(weaken_boost, .2);
+                }
+                if (key === "ivyrootmamba") {
+                    res.set('poisonMult.IvyrootMamba', 10);
+                }
             }
         }
         res.set('damMult.Potion', 100 * damage_boost);

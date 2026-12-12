@@ -830,7 +830,8 @@
                 "class": "Warrior",
                 "base_abil": "Bash",
                 "properties": {
-                    "hellfire_bashes": 1
+                    "hellfire_bashes": 1,
+                    "aoe": 3
                 },
                 "effects": [
                     {
@@ -1661,7 +1662,7 @@
         "abilities": [
             {
                 "class": "Warrior",
-                "base_abil": "Boiling Blood",
+                "base_abil": "Bash",
                 "dependencies": [
                     "Boiling Blood"
                 ],
@@ -1670,13 +1671,14 @@
                     {
                         "type": "add_spell_prop",
                         "base_spell": 1,
+                        "behavior": "overwrite",
                         "target_part": "Boiling Blood Tick",
                         "multipliers": [
-                            -25,
                             0,
                             0,
                             0,
-                            -5,
+                            0,
+                            0,
                             0
                         ]
                     }
@@ -1759,13 +1761,13 @@
                         "scaling": [
                             -1
                         ],
-                        "max": -60
+                        "max": -50
                     },
                     {
                         "type": "stat_scaling",
                         "slider": true,
                         "slider_name": "Hits dealt",
-                        "slider_max": 65,
+                        "slider_max": 55,
                         "output": {
                             "type": "stat",
                             "name": "spd"
@@ -1773,7 +1775,7 @@
                         "scaling": [
                             1
                         ],
-                        "max": 125
+                        "max": 105
                     }
                 ]
             }
@@ -2012,7 +2014,7 @@
                         "behavior": "overwrite",
                         "slider": true,
                         "slider_name": "Spell Copies",
-                        "slider_max": 1
+                        "slider_max": 4
                     }
                 ]
             }
@@ -3403,12 +3405,6 @@
                                     0,
                                     0
                                 ]
-                            },
-                            {
-                                "name": "Total Damage",
-                                "hits": {
-                                    "Single Beam": 11
-                                }
                             }
                         ]
                     }
@@ -3610,7 +3606,7 @@
     },
     "ICE_STORM": {
         "displayName": "Ice Storm",
-        "description": "Arrow Shield and Snowstorm's radius' increase by 6 blocks. Arrow Shield's charges are doubled, but no longer give defense.",
+        "description": "Arrow Shield's radius is increased by 6 blocks, and enemies in range will be slowed by 40%. Arrow Shield's charges are doubled, but no longer give defense.",
         "abilities": [
             {
                 "class": "Archer",
@@ -4981,32 +4977,14 @@
         "abilities": [
             {
                 "class": "Warrior",
-                "base_abil": "Bak'al's Grasp",
+                "base_abil": "Bash",
                 "dependencies": [
                     "Final Crush"
                 ],
-                "properties": {},
-                "effects": [
-                    {
-                        "type": "stat_scaling",
-                        "slider": false,
-                        "inputs": [
-                            {
-                                "type": "prop",
-                                "abil": "Bash",
-                                "name": "aoe"
-                            }
-                        ],
-                        "output": {
-                            "type": "prop",
-                            "abil": "Bash",
-                            "name": "crush_mult"
-                        },
-                        "scaling": [
-                            0.025
-                        ]
-                    }
-                ]
+                "properties": {
+                    "crush_aoe_mult": 0.5
+                },
+                "effects": []
             }
         ]
     },
