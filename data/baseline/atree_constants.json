@@ -6571,6 +6571,7 @@
             "display_name": "Massacre",
             "desc": "While Corrupted, hitting an enemy with your Main Attack will add +1.5% Corruption, per second. (Powder Specials always add +3%)",
             "base_abil": 999,
+            "req_archetype": "Fallen",
             "archetype_req": 5,
             "parents": [
                 "Boiling Blood"
@@ -7487,6 +7488,7 @@
             "display_name": "Spectacle",
             "desc": "Increase Fireworks' and Comet's damage. </br> </br><span class='mc-white'>Total Damage</span>: +60% (of your DPS, to Fireworks)   </br>&emsp;(<span class='nDam'>Damage</span>: +30%)   </br>&emsp;(<span class='tDam'>Thunder</span>: +30%) </br> </br><span class='mc-white'>Total Damage</span>: +120% (of your DPS, to Comet)   </br>&emsp;(<span class='nDam'>Damage</span>: +60%)   </br>&emsp;(<span class='eDam'>Earth</span>: +60%)",
             "base_abil": "Uppercut",
+            "req_archetype": "Fallen",
             "archetype_req": 5,
             "parents": [
                 "Ecstasy"
@@ -9705,6 +9707,7 @@
         {
             "display_name": "Incandescence",
             "desc": "Increase the damage of Ophanim. </br> </br><span class='mc-white'>Total Damage</span>: +35% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: +25%)   </br>&emsp;(<span class='aDam'>Air</span>: +10%)",
+            "archetype": "Light Bender",
             "base_abil": "Ophanim",
             "parents": [
                 "Orphion's Pulse",
@@ -19162,16 +19165,6 @@
                     "hits": {
                         "First Wave Heal": 1
                     }
-                },
-                {
-                    "type": "raw_stat",
-                    "bonuses": [
-                        {
-                            "type": "stat",
-                            "name": "healMult.Rebound:3.Heal Amount",
-                            "value": -15
-                        }
-                    ]
                 }
             ]
         },
