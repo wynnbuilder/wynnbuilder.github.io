@@ -76,6 +76,18 @@ let boosts_node = new (class extends ComputeNode {
     }
 })().update();
 
+let consumables_node = new (class extends ComputeNode {
+    constructor() { super('builder-consumable-input'); }
+
+    compute_func() {
+        const { entries, totals } = collectConsumableStats();
+        for (const { row, resolved, ignored_ids } of entries) {
+            renderConsumableSummary(row, resolved, ignored_ids);
+        }
+        return totals;
+    }
+})();
+
 let raid_buff_node = new (class extends ComputeNode {
     constructor() { super('builder-raid-buff-input'); }
 
@@ -472,11 +484,11 @@ class BuildEncodeNode extends ComputeNode {
             input_map.get('weapon-powder')
         ];
         const skillpoints = [
-            input_map.get('str') - skp_bonus[0],
-            input_map.get('dex') - skp_bonus[1],
-            input_map.get('int') - skp_bonus[2],
-            input_map.get('def') - skp_bonus[3],
-            input_map.get('agi') - skp_bonus[4]
+            input_map.get('str'),
+            input_map.get('dex'),
+            input_map.get('int'),
+            input_map.get('def'),
+            input_map.get('agi')
         ];
         // TODO: grr global state for copy button..
         player_build = build;
@@ -920,11 +932,11 @@ class DisplayBuildWarningsNode extends ComputeNode {
         const min_assigned = build.base_skillpoints;
         const base_totals = build.total_skillpoints;
         const skillpoints = [
-            input_map.get('str') - skp_bonus[0],
-            input_map.get('dex') - skp_bonus[1],
-            input_map.get('int') - skp_bonus[2],
-            input_map.get('def') - skp_bonus[3],
-            input_map.get('agi') - skp_bonus[4]
+            input_map.get('str'),
+            input_map.get('dex'),
+            input_map.get('int'),
+            input_map.get('def'),
+            input_map.get('agi')
         ];
         const tome_skp = build.tomes[6].statMap.get("skillpoints") || [0, 0, 0, 0, 0];
         let skp_effects = ["% damage", "% crit", "% cost red.", "% resist", "% dodge"];
@@ -934,7 +946,7 @@ class DisplayBuildWarningsNode extends ComputeNode {
         const noGuildTome = build.tomes[6].statMap.has('NONE');
 
         for (let i in skp_order) { //big bren
-            const assigned = skillpoints[i] - skp_bonus[i] - base_totals[i] + min_assigned[i]
+            const assigned = skillpoints[i] - base_totals[i] + min_assigned[i]
             setText(skp_order[i] + "-skp-base", "Original: " + base_totals[i]);
             const tome_bonus = tome_skp[i];
             setText(skp_order[i] + "-skp-assign", "Assign: " + assigned + (tome_bonus ? " (+" + tome_bonus + ")" : ""));
@@ -1145,8 +1157,9 @@ const radiance_node = new (class extends ComputeNode {
             
             // Radiance only affects the skillpoints granted from items (and consu apparently?)
             const build = build_node.get_value() || player_build;
+            const consu_stats = consumables_node.get_value();
             skp_order.forEach((skp, i) => {
-                const bonus_skp = (build.total_item_skillpoints[i] || 0) + (skp_bonus[i] || 0);
+                const bonus_skp = (build?.total_item_skillpoints[i] || 0) + (consu_stats?.get(skp) || 0);
                 if (bonus_skp > 0) {
                     ret.set(skp, Math.floor(1e-9 + (ret.get(skp) || 0) + bonus_skp * (boost-1)));
                 }
@@ -1216,7 +1229,17 @@ class EditableIDSetterNode extends ComputeNode {
     compute_func(input_map) {
         if (input_map.size !== 1) { throw "EditableIDSetterNode accepts exactly one input (build)"; }
         const [build] = input_map.values();  // Extract values, pattern match it into size one list and bind to first element
-        resetEditedIDRows(build);
+        for (const id of var_stats_map.keys()) {
+            if (!build.statMap.has(id))
+                continue;
+
+            const val = build.statMap.get(id);
+            const val_elem = document.getElementById(id);
+            if (val_elem) {
+                val_elem.value = val;
+                document.getElementById(id + '-base').textContent = 'Original: ' + val;
+            }
+        }
     }
 
     notify() {
@@ -1252,13 +1275,13 @@ class SkillPointSetterNode extends ComputeNode {
         const [build] = input_map.values();  // Extract values, pattern match it into size one list and bind to first element
 
         for (const [idx, elem] of skp_order.entries()) {
-            document.getElementById(elem + '-skp').value = build.total_skillpoints[idx] + skp_bonus[idx];
+            document.getElementById(elem + '-skp').value = build.total_skillpoints[idx];
         }
 
         if (this.skillpoints !== null) {
             for (const [idx, elem] of skp_order.entries()) {
                 if (this.skillpoints[idx] !== null) {
-                    document.getElementById(elem + '-skp').value = this.skillpoints[idx] + skp_bonus[idx];
+                    document.getElementById(elem + '-skp').value = this.skillpoints[idx];
                 }
             }
             this.skillpoints = null;
@@ -1409,7 +1432,6 @@ let item_final_nodes = [];
 let powder_nodes = [];
 let edit_input_nodes = [];
 let skp_inputs = [];
-let skp_bonus = [0, 0, 0, 0, 0];
 let equip_inputs = [];
 let build_node;
 let stat_agg_node;
@@ -1513,6 +1535,7 @@ function builder_graph_init(skillpoints) {
     raid_buff_node.link_to(edit_agg_node, 'stats');
 
     pre_scale_agg_node.link_to(raid_buff_node);
+    pre_scale_agg_node.link_to(consumables_node, 'consumables');
 
     // Phase 3/3: Set up atree and aspect stuff.
 
@@ -1558,6 +1581,7 @@ function builder_graph_init(skillpoints) {
     armor_powder_node.update();
     level_input.update();
     raid_buff_node.update();
+    consumables_node.update();
 
     atree_graph_creator = new AbilityTreeEnsureNodesNode(build_node, stat_agg_node)
         .link_to(atree_collect_spells, 'spells');

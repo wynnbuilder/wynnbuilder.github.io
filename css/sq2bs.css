@@ -713,6 +713,20 @@ a:hover {
     margin-bottom: 0.4rem;
 }
 
+.consumable-row.consu-dragging {
+    opacity: 0.5;
+}
+
+.consumable-row.filter-dragged-over {
+    border-color: white;
+}
+
+.reorder-consumable {
+    height: 1.5rem;
+    cursor: grab;
+    opacity: 0.75;
+}
+
 .consu-move-btn {
     background: transparent;
     border: none;

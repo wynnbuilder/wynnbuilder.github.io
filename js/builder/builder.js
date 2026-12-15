@@ -4,8 +4,8 @@
 
 let edit_id_field_counter = 0;
 let edited_ids = [];
+let consu_field_counter = 0;
 let consumables_list = [];
-let consu_counter = 0;
 
 function populateBuildList() {
     const buildList = document.getElementById("build-choice");
@@ -64,8 +64,7 @@ function loadBuild() {
 }
 
 function resetFields(){
-    resetConsumables();
-    skp_bonus.fill(0);
+    resetConsumables(false);
     for (const i of powder_inputs) {
         setValue(i, "");
     }
@@ -101,7 +100,7 @@ function resetFields(){
         document.getElementById(elem + "_boost_armor_label").textContent = `% ${damageClasses[skp_order.indexOf(elem)+1]} Damage Boost: 0`;
     }
 
-    const nodes_to_reset = equip_inputs.concat(powder_nodes).concat(edit_input_nodes).concat([powder_special_input, boosts_node, armor_powder_node]);
+    const nodes_to_reset = equip_inputs.concat(powder_nodes).concat(edit_input_nodes).concat([powder_special_input, boosts_node, armor_powder_node, consumables_node]);
     for (const node of nodes_to_reset) {
         node.mark_dirty();
     }
@@ -280,7 +279,7 @@ let var_stats_map = new Map();
 let var_stats_rev_map = new Map();
 let var_stats_names = [];
 function init_var_stat_maps() {
-    for (let id of rolledIDs.concat(skp_order)) {
+    for (let id of rolledIDs) {
         if (idPrefixes[id]) {
             let name = idPrefixes[id].split(':')[0];
             var_stats_names.push(name);
@@ -290,42 +289,8 @@ function init_var_stat_maps() {
     }
 }
 
-function get_stat_base(stat_id, build = player_build) {
-    const idx = skp_order.indexOf(stat_id);
-    if (idx !== -1) return build?.total_item_skillpoints[idx] || 0;
-    return build?.statMap.get(stat_id) ?? 0;
-}
-
-function update_skp_bonuses() {
-    const totals = [0, 0, 0, 0, 0];
-    for (const row of edited_ids) {
-        const idx = skp_order.indexOf(row.stat_id);
-        if (idx === -1) continue;
-        const val = parseInt(row.value_elem.value, 10);
-        if (!isNaN(val)) totals[idx] += val - get_stat_base(row.stat_id);
-    }
-    for (let i = 0; i < 5; i++) {
-        const diff = totals[i] - skp_bonus[i];
-        if (diff === 0) continue;
-        skp_bonus[i] = totals[i];
-        const el = document.getElementById(skp_order[i] + '-skp');
-        el.value = (parseInt(el.value, 10) || 0) + diff;
-        skp_inputs[i].mark_dirty().update();
-    }
-}
-
-function resetEditedIDRows(build) {
-    for (const row of edited_ids) {
-        if (!row.stat_id) continue;
-        const base = get_stat_base(row.stat_id, build);
-        row.value_elem.value = base + (row.consu_delta || 0);
-        row.base_elem.textContent = "Original: " + base;
-    }
-    update_skp_bonuses();
-}
-
 function create_edited_stat() {
-    let data = { stat_id: null, consu_delta: 0, auto_from_consu: false };
+    let data = {};
     let row = make_elem("div", ["row"], {style: "margin-bottom: 1rem;"});
     data.div = row;
 
@@ -365,7 +330,6 @@ function create_edited_stat() {
 
             edit_agg_node.mark_dirty().update();
         }
-        if (skp_order.includes(data.stat_id)) update_skp_bonuses();
     });
     row.appendChild(trash);
     
@@ -373,35 +337,14 @@ function create_edited_stat() {
 
     data.stat_node = null; // the single node for this row, created once
 
-    value.addEventListener("input", () => {
-        if (skp_order.includes(data.stat_id)) update_skp_bonuses();
-    });
-
     search_input.addEventListener("input", (event) => {
         const stat_id = var_stats_rev_map.get(search_input.value);
         if (!stat_id || !player_build) return;
 
-        const is_skp = skp_order.includes(stat_id);
-        data.stat_id = stat_id;
         value.id = stat_id;
         base.id = stat_id + '-base';
-        const base_val = get_stat_base(stat_id);
-        value.value = base_val + (data.consu_delta || 0);
-        base.textContent = "Original: " + base_val;
-
-        if (is_skp) {
-            if (data.stat_node) {
-                edit_agg_node.remove_link(data.stat_node);
-                edit_input_nodes.splice(edit_input_nodes.indexOf(data.stat_node), 1);
-                data.stat_node.remove_link(edit_id_output);
-                const idx = edit_id_output.notify_nodes.indexOf(data.stat_node);
-                if (idx !== -1) edit_id_output.notify_nodes.splice(idx, 1);
-                data.stat_node = null;
-                edit_agg_node.mark_dirty().update();
-            }
-            update_skp_bonuses();
-            return;
-        }
+        value.value = player_build.statMap.get(stat_id);
+        base.textContent = "Original: " + player_build.statMap.get(stat_id);
 
         // create the node only once
         if (data.stat_node === null) {
@@ -546,6 +489,7 @@ async function init() {
         }
     }
     init_var_stat_maps();
+    init_consumable_drag();
 }
 
 function resolveConsumable(raw) {
@@ -574,184 +518,257 @@ function resolveConsumable(raw) {
     for (const b64 of candidates) {
         try {
             const craft = decodeCraft({ hash: b64 });
-            const cType = craft?.statMap?.get("type");
+            if (!craft || !craft.statMap) continue;
+            const cType = craft.statMap.get("type");
             if (!consumableTypes.includes(cType)) continue;
+
             const stats = new Map();
-            const dists = craft.statMap.get("rollDist");
-            if (dists) {
-                for (const [id, dist] of dists.entries()) {
-                    const val = Math.round(pmfStats(dist).mean) || 0;
-                    if (val !== 0) stats.set(id, val);
+            const maxRolls = craft.statMap.get("maxRolls");
+            if (maxRolls) {
+                for (const [id, val] of maxRolls.entries()) {
+                    if (val !== 0) {
+                        stats.set(id, val);
+                    }
                 }
             }
-            return { valid: true, isCrafted: true, hash: "CR-" + b64, b64, type: cType, dedupType: cType, stats };
-        } catch {
+            return {
+                valid: true,
+                isCrafted: true,
+                hash: "CR-" + b64,
+                b64: b64,
+                type: cType,
+                dedupType: cType,
+                stats: stats,
+            };
+        } catch (e) {
             continue;
         }
     }
     return { valid: false };
 }
 
-function renderConsumableRow(row, res, claimed_by_type, totals) {
+function collectConsumableStats() {
+    const claimed_by_type = new Map();
+    const totals = new Map();
+    const entries = [];
+
+    for (const row of consumables_list) {
+        const resolved = resolveConsumable(row.input_elem.value);
+        if (resolved?.valid && resolved.isCrafted && row.input_elem.value !== resolved.hash) {
+            row.input_elem.value = resolved.hash;
+        }
+        const ignored_ids = new Set();
+        if (resolved?.valid) {
+            if (!claimed_by_type.has(resolved.dedupType)) {
+                claimed_by_type.set(resolved.dedupType, new Set());
+            }
+            const claimed = claimed_by_type.get(resolved.dedupType);
+            for (const [id, val] of resolved.stats.entries()) {
+                if (claimed.has(id)) {
+                    ignored_ids.add(id);
+                } else {
+                    claimed.add(id);
+                    totals.set(id, (totals.get(id) || 0) + val);
+                }
+            }
+        }
+        entries.push({ row, resolved, ignored_ids });
+    }
+    return { entries, totals };
+}
+
+function renderConsumableSummary(row, resolved, ignored_ids) {
     row.summary_elem.textContent = "";
     row.input_elem.classList.remove("is-invalid");
-    if (res === null) return;
-    if (!res.valid) {
+    row.resolved = resolved;
+
+    if (resolved === null) return;
+
+    if (!resolved.valid) {
         row.input_elem.classList.add("is-invalid");
         row.summary_elem.appendChild(make_elem("span", ["negative"], { textContent: "Invalid crafted hash" }));
         return;
     }
-    if (res.isCrafted && row.input_elem.value !== res.hash) row.input_elem.value = res.hash;
 
-    if (!claimed_by_type.has(res.dedupType)) claimed_by_type.set(res.dedupType, new Set());
-    const claimed = claimed_by_type.get(res.dedupType);
-
-    const type_div = make_elem("div", ["consu-type"]);
-    if (res.isCrafted) {
+    const type_div = make_elem("div", ["consu-type"], {});
+    if (resolved.isCrafted) {
         type_div.appendChild(make_elem("a", ["Crafted", "fw-bold", "consu-link"], {
-            textContent: capitalizeFirst(res.type),
-            href: "../crafter/#" + res.b64,
+            textContent: capitalizeFirst(resolved.type),
+            href: "../crafter/#" + resolved.b64,
             target: "_blank",
         }));
     } else {
-        type_div.appendChild(make_elem("span", ["Crafted", "fw-bold"], { textContent: res.type }));
+        type_div.appendChild(make_elem("span", ["Crafted", "fw-bold"], {
+            textContent: resolved.type,
+        }));
     }
     row.summary_elem.appendChild(type_div);
 
-    const stats_div = make_elem("div", ["consu-stats"]);
-    if (res.stats.size === 0) {
+    const stats_div = make_elem("div", ["consu-stats"], {});
+    if (resolved.stats.size === 0) {
         stats_div.appendChild(make_elem("span", ["mc-gray"], { textContent: "No rolled IDs" }));
     } else {
         let first = true;
-        for (const [id, val] of res.stats.entries()) {
-            const ignored = claimed.has(id);
-            if (!ignored) {
-                claimed.add(id);
-                totals.set(id, (totals.get(id) || 0) + val);
+        for (const [id, val] of resolved.stats.entries()) {
+            if (!first) {
+                stats_div.appendChild(document.createTextNode(", "));
             }
-            if (!first) stats_div.appendChild(document.createTextNode(", "));
             first = false;
-            const name = (idPrefixes[id] || id).split(":")[0];
-            const is_good = reversedIDs.includes(id) ? val < 0 : val > 0;
-            const classes = [is_good ? "positive" : "negative"];
-            if (ignored) classes.push("consu-ignored");
-            stats_div.appendChild(make_elem("span", classes, {
-                textContent: `${val > 0 ? "+" : ""}${val}${idSuffixes[id] || ""} ${name}`,
-            }));
+
+            const statName = (idPrefixes[id] || id).split(":")[0];
+            const suffix = idSuffixes[id] || "";
+            const signedVal = (val > 0 ? "+" : "") + val + suffix;
+            let colorClass = "mc-gray";
+            if (val !== 0) {
+                const isGood = reversedIDs.includes(id) ? val < 0 : val > 0;
+                colorClass = isGood ? "positive" : "negative";
+            }
+            const classes = ignored_ids.has(id) ? [colorClass, "consu-ignored"] : [colorClass];
+            stats_div.appendChild(make_elem("span", classes, { textContent: `${signedVal} ${statName}` }));
         }
     }
     row.summary_elem.appendChild(stats_div);
 }
 
-function syncConsumables() {
-    const claimed_by_type = new Map();
-    const totals = new Map();
-    for (const row of consumables_list) {
-        renderConsumableRow(row, resolveConsumable(row.input_elem.value), claimed_by_type, totals);
-    }
-
-    if (!player_build) return;
-    const seen = new Set();
-    const to_remove = [];
-    for (const row of edited_ids) {
-        if (!row.stat_id) continue;
-        const next = seen.has(row.stat_id) ? 0 : (totals.get(row.stat_id) || 0);
-        seen.add(row.stat_id);
-        const diff = next - (row.consu_delta || 0);
-        if (diff !== 0) {
-            row.value_elem.value = (parseInt(row.value_elem.value, 10) || 0) + diff;
-            row.consu_delta = next;
-            if (row.stat_node) row.stat_node.mark_dirty().update();
-        }
-        if (row.auto_from_consu && next === 0 && parseInt(row.value_elem.value, 10) === get_stat_base(row.stat_id)) {
-            to_remove.push(row);
-        }
-    }
-    for (const row of to_remove) {
-        edited_ids.splice(edited_ids.indexOf(row), 1);
-        row.div.remove();
-        if (row.stat_node) {
-            edit_agg_node.remove_link(row.stat_node);
-            edit_input_nodes.splice(edit_input_nodes.indexOf(row.stat_node), 1);
-            row.stat_node.remove_link(edit_id_output);
-            const idx = edit_id_output.notify_nodes.indexOf(row.stat_node);
-            if (idx !== -1) edit_id_output.notify_nodes.splice(idx, 1);
-            edit_agg_node.mark_dirty().update();
-        }
-    }
-    for (const [id, delta] of totals.entries()) {
-        if (seen.has(id) || delta === 0 || !var_stats_map.has(id)) continue;
-        const row = create_edited_stat();
-        row.auto_from_consu = true;
-        row.consu_delta = delta;
-        row.input_elem.value = var_stats_map.get(id);
-        row.input_elem.dispatchEvent(new Event("input"));
-    }
-    update_skp_bonuses();
+function reorder_consumable(data, new_index) {
+    const old_index = consumables_list.indexOf(data);
+    if (old_index === -1 || new_index < 0 || new_index >= consumables_list.length || old_index === new_index) return;
+    consumables_list.splice(old_index, 1);
+    consumables_list.splice(new_index, 0, data);
+    const container = document.getElementById("consumable-container");
+    data.div.remove();
+    container.insertBefore(data.div, container.children[new_index] || null);
+    consumables_node.mark_dirty().update();
 }
 
-function move_consumable(entry, delta) {
-    const old_idx = consumables_list.indexOf(entry);
-    const new_idx = old_idx + delta;
-    if (old_idx === -1 || new_idx < 0 || new_idx >= consumables_list.length) return;
-    consumables_list.splice(old_idx, 1);
-    consumables_list.splice(new_idx, 0, entry);
-    document.getElementById("consumable-container").append(...consumables_list.map(e => e.div));
-    syncConsumables();
+function move_consumable(data, delta) {
+    reorder_consumable(data, consumables_list.indexOf(data) + delta);
 }
 
 function create_consumable() {
-    const entry = {};
-    const row = make_elem("div", ["consumable-row"]);
-    entry.div = row;
+    const data = { resolved: null };
+    const row = make_elem("div", ["consumable-row"], {});
+    data.div = row;
 
-    const top = make_elem("div", ["d-flex", "align-items-center", "gap-1"]);
+    const top_row = make_elem("div", ["d-flex", "align-items-center", "gap-1"], {});
+    const drag_handle = make_elem("img", ["reorder-consumable"], {
+        src: "../media/icons/3-lines.svg",
+        draggable: "true",
+    });
     const up_btn = make_elem("button", ["consu-move-btn", "consu-move-up"], { type: "button", title: "Move up" });
     up_btn.appendChild(make_elem("img", [], { src: "../media/icons/triangle.svg" }));
-    up_btn.addEventListener("click", () => move_consumable(entry, -1));
+    up_btn.addEventListener("click", () => move_consumable(data, -1));
 
     const down_btn = make_elem("button", ["consu-move-btn", "consu-move-down"], { type: "button", title: "Move down" });
     down_btn.appendChild(make_elem("img", [], { src: "../media/icons/triangle.svg" }));
-    down_btn.addEventListener("click", () => move_consumable(entry, 1));
+    down_btn.addEventListener("click", () => move_consumable(data, 1));
 
-    const input = make_elem("input",
+    const input_elem = make_elem("input",
         ["border-dark", "text-light", "dark-5", "rounded", "scaled-font", "form-control", "form-control-sm"],
-        { id: "consumable-input-" + consu_counter++, type: "text", placeholder: "Consumable hash (CR-....) / crafter link" }
+        { id: "consumable-input-" + consu_field_counter, type: "text", placeholder: "Consumable hash (CR-....) / crafter link" }
     );
-    entry.input_elem = input;
+    consu_field_counter++;
+    data.input_elem = input_elem;
 
     const trash = make_elem("img", ["m-0", "p-0"], {
         src: "../media/icons/trash.svg",
         style: "height: 1.75rem; cursor: pointer;",
     });
     trash.addEventListener("click", () => {
-        consumables_list.splice(consumables_list.indexOf(entry), 1);
+        const idx = consumables_list.indexOf(data);
+        if (idx !== -1) consumables_list.splice(idx, 1);
         row.remove();
-        syncConsumables();
+        consumables_node.mark_dirty().update();
     });
 
-    const summary = make_elem("div", ["consu-summary"]);
-    entry.summary_elem = summary;
-    input.addEventListener("input", syncConsumables);
+    top_row.append(drag_handle, up_btn, down_btn, input_elem, trash);
+    row.appendChild(top_row);
 
-    top.append(up_btn, down_btn, input, trash);
-    row.append(top, summary);
+    const summary_elem = make_elem("div", ["consu-summary"], {});
+    data.summary_elem = summary_elem;
+    row.appendChild(summary_elem);
+
+    input_elem.addEventListener("input", () => consumables_node.mark_dirty().update());
+
     document.getElementById("consumable-container").appendChild(row);
-    consumables_list.push(entry);
-    init_stat_dropdown(entry, Array.from(consumable_aliases.keys()), false, "Crafted", (selected) => {
+    consumables_list.push(data);
+    init_stat_dropdown(data, Array.from(consumable_aliases.keys()), false, "Crafted", (selected) => {
         const aliasVal = consumable_aliases.get(selected);
         return typeof aliasVal === "string" ? aliasVal : selected;
     });
-    input.onclick = () => { if (!input.value) entry.autoComplete?.start(); };
-    input.focus();
-    return entry;
+    input_elem.onclick = () => { if (!input_elem.value) data.autoComplete?.start(); };
+    input_elem.focus();
+    return data;
 }
 
-function resetConsumables() {
+function resetConsumables(update = true) {
     consumables_list = [];
     const container = document.getElementById("consumable-container");
     if (container) container.textContent = "";
-    syncConsumables();
+    if (update) consumables_node.mark_dirty().update();
+}
+
+let currently_dragging_consu = null;
+function init_consumable_drag() {
+    const container = document.getElementById("consumable-container");
+    if (!container) return;
+
+    function clear_drag_highlight() {
+        for (const el of container.getElementsByClassName("filter-dragged-over")) {
+            el.classList.remove("filter-dragged-over");
+        }
+    }
+
+    container.addEventListener("dragstart", function(e) {
+        if (!e.target?.classList?.contains("reorder-consumable")) {
+            e.preventDefault();
+            return;
+        }
+        const row_el = e.target.closest(".consumable-row");
+        const idx = Array.from(container.children).indexOf(row_el);
+        currently_dragging_consu = consumables_list[idx] || null;
+        if (currently_dragging_consu) {
+            currently_dragging_consu.div.classList.add("consu-dragging");
+            if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = "move";
+                e.dataTransfer.setData("text/plain", String(idx));
+            }
+        }
+    });
+
+    container.addEventListener("dragenter", (e) => e.preventDefault());
+    container.addEventListener("dragleave", (e) => e.preventDefault());
+
+    container.addEventListener("dragend", function(e) {
+        e.preventDefault();
+        clear_drag_highlight();
+        if (currently_dragging_consu) {
+            currently_dragging_consu.div.classList.remove("consu-dragging");
+        }
+        currently_dragging_consu = null;
+    });
+
+    container.addEventListener("dragover", function(e) {
+        e.preventDefault();
+        clear_drag_highlight();
+        if (!currently_dragging_consu) return;
+        const target_row = e.target.closest?.(".consumable-row");
+        if (target_row && target_row !== currently_dragging_consu.div) {
+            target_row.classList.add("filter-dragged-over");
+        }
+    });
+
+    container.addEventListener("drop", function(e) {
+        e.preventDefault();
+        clear_drag_highlight();
+        if (!currently_dragging_consu) return;
+        const target_row = e.target.closest?.(".consumable-row");
+        if (target_row && target_row !== currently_dragging_consu.div) {
+            reorder_consumable(currently_dragging_consu, Array.from(container.children).indexOf(target_row));
+        }
+        currently_dragging_consu.div.classList.remove("consu-dragging");
+        currently_dragging_consu = null;
+    });
 }
 
 window.onerror = function(message, source, lineno, colno, error) {

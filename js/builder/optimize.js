@@ -8,7 +8,7 @@ function optimizeStrDex() {
     const base_totals = player_build.total_skillpoints;
     let base_skillpoints = [];
     for (let i in skp_order){ //big bren
-        const assigned = skillpoints[i] - skp_bonus[i] - base_totals[i] + min_assigned[i]
+        const assigned = skillpoints[i] - base_totals[i] + min_assigned[i]
         base_skillpoints.push(assigned);
         total_assigned += assigned;
     }
