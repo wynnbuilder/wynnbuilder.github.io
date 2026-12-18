@@ -13,7 +13,7 @@ const ING_BUILD_VERSION = "7.0.1";
 /*
  * END testing section
  */
-
+// I Love You.
 
  /* TODO: 
     Make material tier do something
@@ -21,6 +21,60 @@ const ING_BUILD_VERSION = "7.0.1";
     Integrate to normal builder
  */
 let player_craft;
+
+const professionTypes = {
+    "JEWELING": ["Ring", "Bracelet", "Necklace"],
+    "ARMOURING": ["Helmet", "Chestplate"],
+    "TAILORING": ["Leggings", "Boots"],
+    "COOKING": ["Food"],
+    "ALCHEMISM": ["Potion"],
+    "SCRIBING": ["Scroll"],
+    "WEAPONSMITHING": ["Spear", "Dagger"],
+    "WOODWORKING": ["Bow", "Relik", "Wand"]
+};
+
+function autoGuessRecipeType() {
+    let activeIngSkills = [];
+    for (let i = 1; i <= 6; i++) {
+        let val = getValue("ing-choice-" + i);
+
+        if (val && val !== "" && val !== "No Ingredient") {
+            let ing = ingMap.get(val);
+
+            if (ing && ing.skills && Array.isArray(ing.skills) && ing.skills.length > 0) {
+                activeIngSkills.push(ing.skills);
+            }
+        }
+    }
+
+    if (activeIngSkills.length === 0) {
+        return;
+    }
+
+    let candidateSkills = activeIngSkills[0].slice();
+    for (let i = 1; i < activeIngSkills.length; i++) {
+        candidateSkills = candidateSkills.filter(skill => activeIngSkills[i].includes(skill));
+    }
+
+    if (candidateSkills.length === 0) {
+        return;
+    }
+
+    let currentRecipe = getValue("recipe-choice").toLowerCase();
+
+    // keep if compatible alr
+    if (candidateSkills.some(skill => professionTypes[skill]?.some(t => t.toLowerCase() === currentRecipe))) {
+        return;
+    }
+
+    let chosenSkill = Object.keys(professionTypes).find(skill => candidateSkills.includes(skill));
+    let chosenType = professionTypes[chosenSkill][0];
+    if (chosenType.toLowerCase() !== currentRecipe) {
+        setValue("recipe-choice", chosenType);
+        updateMaterials();
+        updateCraftedImage();
+    }
+}
 
 // function setTitle() {
 //     document.getElementById("header").textContent = "WynnCrafter version "+ING_BUILD_VERSION+" (ingredient db version "+ING_DB_VERSION+")";
@@ -48,7 +102,10 @@ function init_crafter() {
             document.getElementById("mat-2-"+i).addEventListener("click", (e) => calculateCraftSchedule());
         }
         for (let i = 1; i < 7; ++i) {
-            document.getElementById("ing-choice-" + i ).addEventListener("input", (e) => calculateCraftSchedule());
+            document.getElementById("ing-choice-" + i ).addEventListener("input", (e) => {
+                autoGuessRecipeType();
+                calculateCraftSchedule();
+            });
         }
         for (const str of ["slow", "normal", "fast"]) {
             document.getElementById(str + "-atk-button").addEventListener("click", (e) => calculateCraftSchedule());
@@ -180,6 +237,7 @@ function calculateCraft() {
     let mock_item = player_craft.statMap;
     if (mock_item.get('category') === 'weapon') { apply_weapon_powders(mock_item) };
     displayExpandedItem(mock_item, "craft-stats");
+    displayCraftedRollDistributions(player_craft, "craft-dist");
 
     //Display Ingredients' Stats
     for (let i = 1; i < 7; i++) {
@@ -399,3 +457,119 @@ function resetFields() {
     await Promise.all(load_promises);
     init_crafter();
 })();
+
+/** Displays the individual probabilities of each possible value of each rollable ID for a crafted item.
+ * 
+ * @param {String} craft Craft object
+ * @param {String} parent_id the document id of the parent element
+ */
+function displayCraftedRollDistributions(craft, parent_id) {
+    const parent = document.getElementById(parent_id);
+    parent.textContent = "";
+    const dists = [...(craft.statMap.get("rollDist") || new Map())]
+        .filter(([id, d]) => pmfStats(d).min !== pmfStats(d).max);
+
+    // the column wrapping the distributions (if any) is hidden together with it
+    const dist_col = parent.closest(".dist-col");
+    if (dists.length === 0) {
+        parent.style.display = "none";
+        if (dist_col) dist_col.style.display = "none";
+        return;
+    }
+    parent.style.display = "block";
+    if (dist_col) dist_col.style.display = "";
+
+    parent.appendChild(make_elem("p", ["text-center", "m-auto", "mb-3", "text-decoration-underline", "title"],
+        { textContent: "Roll Distributions" }));
+
+    const grid = make_elem("div", [], {
+        style: "display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem;"
+            + " white-space: nowrap; font-variant-numeric: tabular-nums;"
+    });
+    parent.appendChild(grid);
+
+    const line = () => make_elem("p", [], { style: "margin: 0;" });
+
+    for (const [id, d] of dists) {
+        const reversed = reversedIDs.includes(id);
+        const st = pmfStats(d);
+        const styleFor = (v) => {
+            if (v === 0) return null;
+            return ((v > 0) !== reversed) ? "positive" : "negative";
+        };
+        const colored = (text, v) => {
+            const b = make_elem("b", [], { textContent: text });
+            const s = styleFor(v);
+            if (s) b.classList.add(s);
+            return b;
+        };
+
+        const card = make_elem("div", [], {
+            style: "display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;"
+                + " padding: 0.35rem 0.6rem; overflow-x: auto;"
+                + " border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 0.25rem;"
+        });
+        const text_col = make_elem("div");
+
+        const name_p = line();
+        name_p.appendChild(make_elem("b", [], { textContent: (idPrefixes[id] || id).trim().replace(/:$/, "") + ":" }));
+
+        const mean_p = line();
+        mean_p.append(
+            make_elem("b", [], { textContent: "Mean: " }),
+            colored(st.mean.toFixed(2) + idSuffixes[id], st.mean)
+        );
+
+        const pdf_p = line(), cdf_p = line();
+        text_col.append(name_p, mean_p, pdf_p, cdf_p);
+
+        const toX = (s) => reversed ? -s : s;
+        const best = reversed ? st.min : st.max;
+        const slider = make_elem("input", [], {
+            type: "range", id: id + "-craft-slider", step: 1,
+            min: reversed ? -st.max : st.min,
+            max: reversed ? -st.min : st.max,
+            value: reversed ? -best : best
+        });
+        const textbox = make_elem("input", ["small-input"], {
+            type: "text", id: id + "-craft-textbox", value: `${best}`
+        });
+        slider.style.display = "block";
+        const input_col = make_elem("div");
+        input_col.append(slider, textbox);
+
+        card.append(text_col, input_col);
+        grid.appendChild(card);
+
+        const better_op = reversed ? "<=" : ">=";
+        const update = (x) => {
+            pdf_p.textContent = "";
+            pdf_p.append(
+                make_elem("b", [], { textContent: "Roll == " }),
+                colored(x + idSuffixes[id], x),
+                make_elem("b", [], { textContent: ": " + (pmfExact(d, x) * 100).toFixed(3) + "%" })
+            );
+            cdf_p.textContent = "";
+            cdf_p.append(
+                make_elem("b", [], { textContent: "Roll " + better_op + " " }),
+                colored(x + idSuffixes[id], x),
+                make_elem("b", [], { textContent: ": " + (pmfOrBetter(d, x, reversed) * 100).toFixed(3) + "%" })
+            );
+        };
+        update(best);
+
+        slider.addEventListener("change", (event) => {
+            const x = toX(parseInt(event.target.value));
+            textbox.value = `${x}`;
+            update(x);
+        });
+        textbox.addEventListener("change", (event) => {
+            let x = parseInt(event.target.value);
+            if (isNaN(x)) x = best;
+            x = Math.min(Math.max(x, st.min), st.max);
+            event.target.value = `${x}`;
+            slider.value = reversed ? -x : x;
+            update(x);
+        });
+    }
+}

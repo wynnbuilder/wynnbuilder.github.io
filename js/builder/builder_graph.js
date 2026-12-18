@@ -17,30 +17,43 @@ let armor_powder_node = new (class extends ComputeNode {
     }
 })();
 
-const damageMultipliers = new Map([["totem", 0.2], ["warscream", 0.0], ["emboldeningcry", 0.0], ["fortitude", 0.40], ["hauntingfanatic", 0.0], ["hauntinglunatic", 0.0], ["chantlunatic", 0.3]]);
+const damageMultipliers = new Map([["totem", 0.15], ["warscream", 0.0], ["emboldeningcry", 0.0], ["fortitude", 0.3], ["hauntingfanatic", 0.0], ["hauntinglunatic", 0.0], ["chantlunatic", 0.2], ["eldritchcall", 0.0], ["ivyrootmamba", 0.0], ["coursingrestraints", 0.0]]);
 
 let boosts_node = new (class extends ComputeNode {
     constructor() { super('builder-boost-input'); }
 
     compute_func(input_map) {
         let damage_boost = 0;
-        let str_boost = 0;
         let vuln_boost = 0;
         let def_boost = 0;
         let weaken_boost = 0;
+        let res = new Map();
         for (const [key, value] of damageMultipliers) {
             let elem = document.getElementById(key + "-boost")
             if (elem.classList.contains("toggleOn")) {
                 if (value > damage_boost) { damage_boost = value }
                 if (key === "warscream") { def_boost += .20 }
-                else if (key === "emboldeningcry") { def_boost += .05; str_boost += .08 }
-                else if (key === "hauntingfanatic") { vuln_boost += .15 }
-                else if (key === "hauntinglunatic") { weaken_boost += .15 }
+                else if (key === "emboldeningcry") { 
+                    def_boost += .05;
+                    // Emboldening Cry has to stack with the other (Pressure) war scream damage boost.
+                    // But still competes with other boosts, see calculateSpellDamage.
+                    res.set('damMult.Strength', 8); 
+                }
+                else if (key === "hauntingfanatic" || key === "coursingrestraints") {
+                    vuln_boost = Math.max(vuln_boost, .12);
+                }
+                else if (key === "hauntinglunatic" || key === "ivyrootmamba") {
+                    weaken_boost = Math.max(weaken_boost, .15);
+                }
+                else if (key === "eldritchcall") {
+                    weaken_boost = Math.max(weaken_boost, .2);
+                }
+                if (key === "ivyrootmamba") {
+                    res.set('poisonMult.IvyrootMamba', 10);
+                }
             }
         }
-        let res = new Map();
         res.set('damMult.Potion', 100 * damage_boost);
-        res.set('damMult.Strength', 100 * str_boost);
         res.set('damMult.Vulnerability', 100 * vuln_boost);
         res.set('defMult.Potion', 100 * def_boost);
         res.set('defMult.AbilityWeaken', 100 * weaken_boost);
@@ -54,7 +67,7 @@ let boosts_node = new (class extends ComputeNode {
         }
         // For some reason, yes, they can stack with anything else
         if (document.getElementById('weathering-boost').classList.contains("toggleOn")) {
-            res.set('defMult.Weathering', 20);
+            res.set('defMult.Weathering', 8);
         }
         if (document.getElementById('acidrain-boost').classList.contains("toggleOn")) {
             res.set('damMult.AcidRain', 8);
@@ -658,6 +671,9 @@ function getDefenseStats(stats) {
     defenseStats.push(ehp);
     //HPR
     let totalHpr = rawToPct(stats.get("hprRaw"), stats.get("hprPct") / 100.);
+    if (stats.has("hprMult")) {
+        totalHpr *= (1 + stats.get("hprMult") / 100); //only for Phoenixborn rn but idk how else to implement
+    }
     defenseStats.push(totalHpr);
     //EHPR
     let ehpr = [totalHpr, totalHpr];
@@ -744,7 +760,7 @@ class SpellDamageCalcNode extends ComputeNode {
                     is_spell: use_spell,
                     multipliers: results[3]
                 }
-            } else if ('power' in part) {
+            } else if ('power' in part || 'hpr_pct' in part) {
                 // TODO: wynn2 formula
                 const mult_map = stats.get("healMult");
                 let heal_mult = 1;
@@ -759,11 +775,29 @@ class SpellDamageCalcNode extends ComputeNode {
                     heal_mult *= (1 + v / 100);
                 }
                 heal_mult *= (1 + stats.get('healPct') / 100);
-                let _heal_amount = part.power * getDefenseStats(stats)[0] * heal_mult;
+                let _heal_amount = ('power' in part)
+                    ? part.power * getDefenseStats(stats)[0] * heal_mult
+                    : Math.max(0, getDefenseStats(stats)[2]) * (part.hpr_pct / 100) * heal_mult;
                 spell_result = {
                     type: "heal",
                     heal_amount: _heal_amount
+                };
+            }
+            else if ('poison_pct' in part) {
+                const ignored_mults = (('ignored_mults' in part) ? part.ignored_mults : []);
+                let poison_mult = 1;
+                if (stats.has('poisonMult')) {
+                    for (const [k, v] of stats.get('poisonMult').entries()) {
+                        if (!ignored_mults.includes(k)) {
+                            poison_mult *= (1 + v / 100);
+                        }
+                    }
                 }
+                // Flat % of the poison stat as damage
+                spell_result = {
+                    type: "poison",
+                    poison_amount: Math.max(0, stats.get('poison') || 0) * part.poison_pct / 100 * poison_mult
+                };
             } else {    // if 'hits' in part
                 spell_result = {
                     normal_min: [0, 0, 0, 0, 0, 0],
@@ -773,6 +807,7 @@ class SpellDamageCalcNode extends ComputeNode {
                     crit_max: [0, 0, 0, 0, 0, 0],
                     crit_total: [0, 0],
                     heal_amount: 0,
+                    poison_amount: 0,
                     multipliers: [0, 0, 0, 0, 0, 0]
                 }
                 const dam_res_keys = ['normal_min', 'normal_max', 'normal_total', 'crit_min', 'crit_max', 'crit_total', 'multipliers'];
@@ -788,7 +823,9 @@ class SpellDamageCalcNode extends ComputeNode {
                         spell_result.type = subpart.type;
                     }
 
-                    const effective_hits = part.tick_rounding ? 1.0/(Math.floor(1.0/hits*20)*0.05) : hits;
+                    const cap = spell.hits_cap?.[part.name]?.[subpart_name];
+                    const capped_hits = cap !== undefined ? Math.min(hits, cap) : hits;
+                    const effective_hits = part.tick_rounding ? 1.0/(Math.floor(1.0/capped_hits*20)*0.05) : capped_hits;
                     if (spell_result.type === 'damage') {
                         for (const key of dam_res_keys) {
                             for (let i in spell_result.normal_min) {
@@ -796,8 +833,11 @@ class SpellDamageCalcNode extends ComputeNode {
                             }
                         }
                     }
-                    else {
+                    else if (spell_result.type === 'heal') {
                         spell_result.heal_amount += subpart.heal_amount * effective_hits;
+                    }
+                    else if (spell_result.type === 'poison') {
+                        spell_result.poison_amount += subpart.poison_amount * effective_hits;
                     }
                 }
             }
@@ -1076,13 +1116,13 @@ const radiance_node = new (class extends ComputeNode {
         const [statmap] = input_map.values();  // Extract values, pattern match it into size one list and bind to first element
         var boost = 1;
         if (document.getElementById('radiance-boost').classList.contains("toggleOn")) {
-            boost += 0.15;
+            boost += 0.12;
         }
         if (document.getElementById('divinehonor-boost').classList.contains("toggleOn")) {
             boost += 0.05;
         }
         if (document.getElementById('shine-boost').classList.contains("toggleOn")) {
-            boost += 0.05;
+            boost += 0.04;
         }
         if (document.getElementById('judgement-boost').classList.contains("toggleOn")) {
             boost = 1.4;

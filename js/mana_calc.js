@@ -93,6 +93,39 @@ function calculateMana(cycle, build, stats) {
         }
     }
 
+    // Asc. Oblivion Major ID
+    // Fraction of cycles in which each slot is a free Negation proc
+    const negationFreq = new Array(cycle.length).fill(0);
+    if (stats.get("activateNegation")) {
+        const castInterval = cps > 0 ? 3 / cps : 3;
+        const warmup = 20;
+        const measure = 200;
+        let time = 0;
+        let lastProc = -Infinity;
+        let armed = false;
+
+        for (let pass = 0; pass < warmup + measure; pass++) {
+            for (let i = 0; i < cycle.length; i++) {
+                if (armed) {
+                    armed = false;
+                    if (time - lastProc >= 2 - 1e-9) {
+                        lastProc = time;
+                        if (pass >= warmup) {
+                            negationFreq[i]++;
+                        }
+                    }
+                }
+                if (cycle[i][2] === 2) {
+                    armed = true;
+                }
+                time += castInterval;
+            }
+        }
+        for (let i = 0; i < cycle.length; i++) {
+            negationFreq[i] /= measure;
+        }
+    }
+
     let cycle_cost = [];
     let cycle_gain = [];
     for (let i = 0; i < 2; i++) {
@@ -124,14 +157,19 @@ function calculateMana(cycle, build, stats) {
         cycle_cost[0] += Math.max(repeat * 5 * finalMult + Math.min(cycle[0][0], 0), 0);
     }
 
-    // Give the 30% that SoH procs every 8s
+    // Negation-procced casts cost nothing (applied last so it overrides min-cost clamps and repeat penalties)
+    for (let i = 0; i < cycle.length; i++) {
+        cycle_cost[i] *= 1 - negationFreq[i];
+    }
+
+    // Give the 25% that SoH procs every 8s
     let extraAbilityMana = 0.0;
     if (stats.get("activateStridesofHeresy")) {
         for (let i = 0; i < cycle.length; i++) {
             const spellId = cycle[i][2];
             if (spellId == 4) {
                 const maxMana = 100 + stats.get('maxMana') + Math.floor(skillPointsToPercentage(stats.get('int') ?? 0) * 100);
-                extraAbilityMana += maxMana * 0.3 / 8;
+                extraAbilityMana += maxMana * 0.25 / 8;
                 break;
             }
         }

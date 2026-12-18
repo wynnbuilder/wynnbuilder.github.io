@@ -60,6 +60,9 @@ add_spell_prop: {
     hide:           Optional[str]   // Modify this part to be hidden.
     ignored_mults:  List[str]       // Damage multiplier effects to ignore.
     mana_gained:    Optional[int]   // The amount of mana gained on spell use, used for mana calculator.
+    poison_pct:     Optional[float] // Percent of the build's poison stat dealt per hit (for poison spell part).
+    hits_cap: Optional[Map[str, Union[str, float]]] // Caps on the number of hits that a subpart of a
+                                                    // total entry can contribute to a total.
 }
 
 convert_spell_conv: {
@@ -495,7 +498,10 @@ const atree_merge = new (class extends ComputeNode {
 
                     base_abil.effects = base_abil.effects.concat(abil.effects);
                     for (let propname in abil.properties) {
-                        if (propname in base_abil.properties) {
+                        if (abil.behavior === 'overwrite' || abil.prop_behavior === 'overwrite' || abil.prop_behavior?.[propname] === 'overwrite') {
+                            base_abil.properties[propname] = abil.properties[propname];
+                        }
+                        else if (propname in base_abil.properties) {
                             base_abil.properties[propname] += abil.properties[propname];
                         }
                         else { base_abil.properties[propname] = abil.properties[propname]; }
@@ -645,6 +651,10 @@ const atree_make_interactives = new (class extends ComputeNode {
                                 slider_info.max = slider_max;
                             if('slider_default' in effect)
                                 slider_info.default_val = slider_default;
+                            if('slider_step' in effect)
+                                slider_info.step = slider_step;
+                            if('slider_label' in effect)
+                                slider_info.label_name = effect.slider_label;
                             if('scaling' in effect){
                                 for(let j = 0; j < slider_info.abil.effects.length; ++j){
                                     if('scaling' in slider_info.abil.effects[j] && slider_info.abil.effects[j] !== effect &&slider_info.abil.effects[j].output.name === effect.output.name){ 
@@ -664,7 +674,7 @@ const atree_make_interactives = new (class extends ComputeNode {
                     }
                     else if (behavior === 'merge') {
                         slider_map.set(slider_name, {
-                            label_name: slider_name+' ('+ability.display_name+')',
+                            label_name: slider_name + (ability.display_name ? ' ('+ability.display_name+')' : ''),
                             max: slider_max,
                             default_val: slider_default,
                             step: slider_step,
@@ -966,6 +976,21 @@ function atree_translate(atree_merged, v) {
 }
 
 /**
+ * Merge raw hits_cap ({output: {subpart: num|ref}}) into spell.hits_cap.
+ * Overwrites per output + subpart. Resolves <ability_id>.propname references.
+ */
+function atree_merge_hits_cap(atree_merged, spell, caps) {
+    if (!spell.hits_cap) { spell.hits_cap = {}; }
+    for (const [output, subcaps] of Object.entries(caps)) {
+        const dest = (spell.hits_cap[output] ??= {});
+        for (const [sub_name, v] of Object.entries(subcaps)) {
+            dest[sub_name] = atree_translate(atree_merged, v);
+        }
+    }
+}
+
+
+/**
  * Collect spells from abilities.
  *
  * Signature: AbilityCollectSpellsNode(atree-merged: Map[id, Ability]) => List[Spell]
@@ -986,12 +1011,17 @@ const atree_collect_spells = new (class extends ComputeNode {
                     if (ret_spell) {
                         // NOTE: do not mutate results of previous steps!
                         for (const key in effect) {
+                            if (key === 'hits_cap') { continue; }
                             ret_spell[key] = structuredClone(effect[key]);
                         }
                     }
                     else {
                         ret_spell = structuredClone(effect);
+                        delete ret_spell.hits_cap;
                         ret_spells.set(effect.base_spell, ret_spell);
+                    }
+                    if ('hits_cap' in effect) {
+                        atree_merge_hits_cap(atree_merged, ret_spell, effect.hits_cap);
                     }
                     for (const part of ret_spell.parts) {
                         if ('hits' in part) {
@@ -1029,6 +1059,10 @@ const atree_collect_spells = new (class extends ComputeNode {
                     if ('display' in effect) {
                         ret_spell.display = effect.display;
                     }
+                    // hits_cap is stored on the spell, so it applies even without a target_part.
+                    if ('hits_cap' in effect) {
+                        atree_merge_hits_cap(atree_merged, ret_spell, effect.hits_cap);
+                    }
 
                     // NOTE: see above comment for the weird placement of this code block.
                     if (target_part === null) { continue; }
@@ -1048,6 +1082,14 @@ const atree_collect_spells = new (class extends ComputeNode {
                         else if ('power' in effect) {
                             if (behavior === 'overwrite') { part.power = effect.power; }
                             else { part.power += effect.power; }
+                        }
+                        else if ('poison_pct' in effect) {
+                            if (behavior === 'overwrite') { part.poison_pct = effect.poison_pct; }
+                            else { part.poison_pct = (part.poison_pct ?? 0) + effect.poison_pct; }
+                        }
+                        else if ('hpr_pct' in effect) {
+                            if (behavior === 'overwrite') { part.hpr_pct = effect.hpr_pct; }
+                            else { part.hpr_pct = (part.hpr_pct ?? 0) + effect.hpr_pct; }
                         }
                         else if ('hits' in effect) {
                             for (const [idx, _v] of Object.entries(effect.hits)) { // looks kinda similar to multipliers case... hmm... can we unify all of these three? (make healpower a list)
@@ -1075,6 +1117,7 @@ const atree_collect_spells = new (class extends ComputeNode {
                     if (!found_part && behavior === 'merge') { // add part. if behavior is merge
                         let spell_part = structuredClone(effect);
                         spell_part.name = target_part;  // has some extra fields but whatever
+                        delete spell_part.hits_cap;
                         if ('hits' in spell_part) {
                             for (const idx in spell_part.hits) {
                                 spell_part.hits[idx] = atree_translate(atree_merged, spell_part.hits[idx]);

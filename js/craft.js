@@ -459,6 +459,7 @@ class Craft{
         statMap.set("ingredEffectiveness", eff_flat);
         //console.log(eff_flat);
         //apply ingredient ids
+        const dists = new Map();
         for (const n in this.ingreds) {
             let ingred = this.ingreds[n];
             let eff_mult = (eff_flat[n] / 100).toFixed(2);
@@ -487,6 +488,10 @@ class Craft{
                     rolls = rolls.map(x => Math.floor(x * eff_mult)).sort(function(a, b){return a - b});
                     statMap.get("minRolls").set(key, (statMap.get("minRolls").get(key)) ? statMap.get("minRolls").get(key) + rolls[0] : rolls[0]);
                     statMap.get("maxRolls").set(key, (statMap.get("maxRolls").get(key)) ? statMap.get("maxRolls").get(key) + rolls[1] : rolls[1]);
+
+                    const min = ingred.get("ids").get("minRolls").get(key);
+                    const pmf = ingredientRollPMF(min, value, parseFloat(eff_mult));
+                    dists.set(key, dists.has(key) ? convolvePMF(dists.get(key), pmf) : pmf);
                 }
             }
         }
@@ -524,10 +529,62 @@ class Craft{
         }
 
         statMap.set("crafted", true);
+        statMap.set("rollDist", dists);
         this.statMap = statMap;
     }
 
     copy() {
         return new Craft(this.recipe, this.mat_tiers, this.ingreds, this.atkSpd, this.hash.slice(3));
     }
+}
+
+/* Find ingredient roll distributions
+*/
+const CRAFT_ROLL_BASE_MAX = 100;
+
+// Same scaling as craft.js uses for min/max
+function scaleRoll(x, eff_mult) { return Math.floor(x * eff_mult + 1e-9); }
+
+// Dense PMF {min, p[]} for one ingredient's roll of one ID
+function ingredientRollPMF(min, max, eff_mult) {
+    const N = CRAFT_ROLL_BASE_MAX;
+    const counts = new Map();
+    for (let b = 0; b <= N; b++) {
+        // round-half-up of (min*N + (max-min)*b)/N in integer arithmetic
+        const v = Math.floor((2 * (min * N + (max - min) * b) + N) / (2 * N));
+        const s = scaleRoll(v, eff_mult);
+        counts.set(s, (counts.get(s) || 0) + 1);
+    }
+    const lo = Math.min(...counts.keys()), hi = Math.max(...counts.keys());
+    const p = new Array(hi - lo + 1).fill(0);
+    for (const [v, c] of counts) p[v - lo] = c / (N + 1);
+    return { min: lo, p };
+}
+
+function convolvePMF(a, b) {
+    const p = new Array(a.p.length + b.p.length - 1).fill(0);
+    for (let i = 0; i < a.p.length; i++) {
+        if (a.p[i] === 0) continue;
+        for (let j = 0; j < b.p.length; j++) p[i + j] += a.p[i] * b.p[j];
+    }
+    return { min: a.min + b.min, p };
+}
+
+function pmfStats(d) {
+    let mean = 0;
+    d.p.forEach((pr, i) => mean += pr * (d.min + i));
+    return { mean, min: d.min, max: d.min + d.p.length - 1 };
+}
+
+// P(roll >= x), or P(roll <= x) for reversed IDs (spell costs), where lower is better. 
+function pmfOrBetter(d, x, reversed) {
+    let t = 0;
+    d.p.forEach((pr, i) => { const v = d.min + i; if (reversed ? v <= x : v >= x) t += pr; });
+    return t;
+}
+
+// P(roll == x)
+function pmfExact(d, x) {
+    const i = x - d.min;
+    return (i >= 0 && i < d.p.length) ? d.p[i] : 0;
 }

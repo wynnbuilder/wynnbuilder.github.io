@@ -1064,6 +1064,47 @@ function displayExpandedSet(set_name, set_value, parent_id, shown_tier) {
                 if (set_value.bonuses[shown_tier] === undefined || set_value.bonuses[shown_tier][id] === undefined)
                     continue;
 
+                if (id === "majorIds") {
+                    for (let major_id_str of set_value.bonuses[shown_tier][id]) {
+                        if (major_id_str in MAJOR_IDS) {
+                            if (MAJOR_IDS[major_id_str].hidden)
+                                continue;
+
+                            let major_id_info = MAJOR_IDS[major_id_str];
+                            major_id_str = `+${major_id_info.displayName}: ${major_id_info.description}`;
+                        }
+                        let p_elem = make_elem("div", ['col']);
+
+                        let title_elem = make_elem("b");
+                        let b_elem = make_elem("b");
+                        if (major_id_str.includes(":")) {
+                            let name = major_id_str.substring(0, major_id_str.indexOf(":") + 1);
+                            let mid = major_id_str.substring(major_id_str.indexOf(":") + 1);
+                            if (name.charAt(0) !== "+") { name = "+" + name }
+                            title_elem.classList.add("Legendary");
+                            title_elem.textContent = name;
+                            b_elem.classList.add("Crafted");
+                            b_elem.textContent = mid;
+                            b_elem.innerHTML = b_elem.innerHTML
+                                .replaceAll("[neutral]", "<span class='Neutral'></span>")
+                                .replaceAll("[earth]", "<span class='Earth'></span>")
+                                .replaceAll("[thunder]", "<span class='Thunder'></span>")
+                                .replaceAll("[water]", "<span class='Water'></span>")
+                                .replaceAll("[fire]", "<span class='Fire'></span>")
+                                .replaceAll("[air]", "<span class='Air'></span>");
+                            p_elem.appendChild(title_elem);
+                            p_elem.appendChild(b_elem);
+                        } else {
+                            if (major_id_str.charAt(0) !== "+") { major_id_str = "+" + major_id_str }
+                            b_elem.classList.add("Legendary");
+                            b_elem.textContent = major_id_str;
+                            p_elem.appendChild(b_elem);
+                        }
+                        parent_div.appendChild(p_elem);
+                    }
+                    continue;
+                }
+
                 let style = "positive";
                 if (set_value.bonuses[shown_tier][id] < 0) {
                     style = "negative";
@@ -1239,13 +1280,45 @@ function displayPoisonDamage(overallparent_elem, statMap) {
     title_elemavg.append(make_elem('span', [], { textContent: "Poison Stats" }));
     spell_summary.append(title_elemavg);
 
-    let poison_tick = Math.floor(statMap.get("poison") / 3);
-    //let poison_tick = Math.ceil(statMap.get("poison") * (1+skillPointsToPercentage(statMap.get('str'))) * (statMap.get("poisonPct"))/100 /3);
+    let adjAtkSpd = attackSpeeds.indexOf(statMap.get("atkSpd")) + statMap.get("atkTier");
+    if (adjAtkSpd > 6) {
+        adjAtkSpd = 6;
+    } else if (adjAtkSpd < 0) {
+        adjAtkSpd = 0;
+    }
+
+    // Tested in game, maybe some rounding error
+    const poison_atkspd_mult = [
+        2.6239,
+        2.1198,
+        1.3125,
+        1.0083,
+        0.75,
+        0.5333,
+        0.3333
+    ];
+
+    let poison_mult = 1;
+    if (statMap.has('poisonMult')) {
+        for (const [k, v] of statMap.get('poisonMult').entries()) {
+            poison_mult *= (1 + v / 100);
+        }
+    }
+
+    let poison_spell = Math.max(Math.floor(statMap.get("poison") * 2 * poison_mult));
+    let poison_melee = Math.max(Math.floor(statMap.get("poison") * baseDamageMultiplier[adjAtkSpd] * poison_atkspd_mult[adjAtkSpd] * 3 * poison_mult));
+    let total_poison_dps = poison_spell + poison_melee;
 
     let overallpoisonDamage = make_elem("p");
     overallpoisonDamage.append(
-        make_elem("span", [], { textContent: "Poison Tick: " }),
-        make_elem("span", ["Damage"], { textContent: Math.max(poison_tick, 0) })
+        make_elem("span", [], { textContent: "Total Poison DPS: " }),
+        make_elem("span", ["Damage"], { textContent: total_poison_dps }),
+        make_elem("br", [], {}),
+        make_elem("span", [], { textContent: "\nMelee Poison DPS: " }),
+        make_elem("span", ["Damage"], { textContent: poison_melee }),
+        make_elem("br", [], {}),
+        make_elem("span", [], { textContent: "\nSpell Poison DPS: " }),
+        make_elem("span", ["Damage"], { textContent: poison_spell }),
     );
     spell_summary.append(overallpoisonDamage);
     container.append(spell_summary);
@@ -1473,6 +1546,7 @@ function displayPowderSpecials(parent_elem, powderSpecials, stats, weapon) {
                 let nonCritAverage = (totalDamNormal[0] + totalDamNormal[1]) / 2 || 0;
                 let critAverage = (totalDamCrit[0] + totalDamCrit[1]) / 2 || 0;
                 let averageDamage = (1 - critChance) * nonCritAverage + critChance * critAverage || 0;
+                _results.averageDamage = averageDamage;
 
                 let averageLabel = document.createElement("p");
                 averageLabel.innerHTML = "Average: <span class='Damage'>" + averageDamage.toFixed(2) + "</span>";
@@ -1612,6 +1686,7 @@ function displaySpellDamage(parent_elem, _overallparent_elem, stats, spell, spel
             let nonCritAverage = (totalDamNormal[0] + totalDamNormal[1]) / 2 || 0;
             let critAverage = (totalDamCrit[0] + totalDamCrit[1]) / 2 || 0;
             let averageDamage = (1 - critChance) * nonCritAverage + critChance * critAverage || 0;
+            spell_info.averageDamage = averageDamage;
 
             if ('multipliers' in spell_info) {
                 let multipliersLabel = make_elem("p", [], {});
@@ -1643,7 +1718,9 @@ function displaySpellDamage(parent_elem, _overallparent_elem, stats, spell, spel
                     } else if (adjAtkSpd < 0) {
                         adjAtkSpd = 0;
                     }
-                    add_summary("Average DPS: ", averageDamage * baseDamageMultiplier[adjAtkSpd], "Damage");
+                    let avg_dps = calculateMeleeAverageDps(stats, spell, spell_results, averageDamage, adjAtkSpd);
+
+                    add_summary("Average DPS: ", avg_dps, "Damage");
                     add_summary("Attack Speed: ", display_attack_speeds[adjAtkSpd], "Damage");
                     add_summary("Per Attack: ", averageDamage, "Damage");
                 }
@@ -1674,6 +1751,13 @@ function displaySpellDamage(parent_elem, _overallparent_elem, stats, spell, spel
             part_div.append(healLabel);
             if (spell_info.name === spell.display) {
                 add_summary(spell_info.name + ": ", heal_amount, "Set");
+            }
+        }
+        else if (spell_info.type === "poison") {
+            const amt = spell_info.poison_amount;
+            part_div.append(make_elem("p", ["Damage"], { textContent: amt.toFixed(2) }));
+            if (spell_info.name === spell.display) {
+                add_summary(spell_info.name + ": ", amt, "Damage");
             }
         }
     }

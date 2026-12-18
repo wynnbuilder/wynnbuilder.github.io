@@ -7,7 +7,7 @@
       "tiers": [
         {
           "threshold": 1,
-          "description": "Increase your maximum Traps by +2.",
+          "description": "Increase your maximum Explosive Traps by +2.",
           "abilities": [
             {
               "base_abil": "Basaltic Trap",
@@ -20,7 +20,7 @@
         },
         {
           "threshold": 15,
-          "description": "Increase your maximum Traps by +3.",
+          "description": "Increase your maximum Explosive Traps by +3.",
           "abilities": [
             {
               "base_abil": "Basaltic Trap",
@@ -33,7 +33,7 @@
         },
         {
           "threshold": 75,
-          "description": "Increase your maximum Traps by +4.",
+          "description": "Increase your maximum Explosive Traps by +4.",
           "abilities": [
             {
               "base_abil": "Basaltic Trap",
@@ -212,7 +212,7 @@
       "tiers": [
         {
           "threshold": 1,
-          "description": "Frenzy builds walk speed +3% faster and its maximum walk speed is increased by +10%.",
+          "description": "Frenzy builds walk speed +2% faster and its maximum walk speed is increased by +8%.",
           "abilities": [
             {
               "base_abil": "Frenzy",
@@ -221,12 +221,12 @@
                   "type": "stat_scaling",
                   "slider": true,
                   "slider_name": "Hits dealt",
-                  "slider_max": 10,
+                  "slider_max": 8,
                   "output": {
                     "type": "stat",
                     "name": "spd"
                   },
-                  "max": 10,
+                  "max": 8,
                   "scaling": [
                     1
                   ]
@@ -237,6 +237,31 @@
         },
         {
           "threshold": 15,
+          "description": "Frenzy builds walk speed +3% faster and its maximum walk speed is increased by +12%.",
+          "abilities": [
+            {
+              "base_abil": "Frenzy",
+              "effects": [
+                {
+                  "type": "stat_scaling",
+                  "slider": true,
+                  "slider_name": "Hits dealt",
+                  "slider_max": 12,
+                  "output": {
+                    "type": "stat",
+                    "name": "spd"
+                  },
+                  "max": 12,
+                  "scaling": [
+                    1
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "threshold": 75,
           "description": "Frenzy builds walk speed +4% faster and its maximum walk speed is increased by +15%.",
           "abilities": [
             {
@@ -259,31 +284,6 @@
               ]
             }
           ]
-        },
-        {
-          "threshold": 75,
-          "description": "Frenzy builds walk speed +5% faster and its maximum walk speed is increased by +20%.",
-          "abilities": [
-            {
-              "base_abil": "Frenzy",
-              "effects": [
-                {
-                  "type": "stat_scaling",
-                  "slider": true,
-                  "slider_name": "Hits dealt",
-                  "slider_max": 20,
-                  "output": {
-                    "type": "stat",
-                    "name": "spd"
-                  },
-                  "max": 20,
-                  "scaling": [
-                    1
-                  ]
-                }
-              ]
-            }
-          ]
         }
       ],
       "aliases": [
@@ -297,103 +297,43 @@
       "tiers": [
         {
           "threshold": 1,
-          "description": "Grape Bomb deals additional damage. </br> </br><span class='mc-white'>Total Damage</span>: +25% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: +25%)",
+          "description": "Grape Bomb has reduced spread and gains +0.5 Area of Effect.",
           "abilities": [
             {
               "base_abil": "Arrow Bomb",
-              "properties": {},
-              "effects": [
-                {
-                  "type": "add_spell_prop",
-                  "base_spell": 3,
-                  "behavior": "modify",
-                  "target_part": "Grape Bomb",
-                  "multipliers": [
-                    25,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0
-                  ]
-                }
-              ]
+              "properties": {
+                "aoe": 0.5
+              },
+              "effects": []
             }
           ]
         },
         {
           "threshold": 15,
-          "description": "Grape Bomb deals additional damage. </br> Grape Bomb gains +1 grape. </br> </br><span class='mc-white'>Total Damage</span>: +25% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: +25%)",
+          "description": "Grape Bomb has reduced spread and gains +1 Area of Effect.",
           "abilities": [
             {
               "base_abil": "Arrow Bomb",
               "properties": {
-                "grapes": 1
+                "aoe": 1.0
               },
-              "effects": [
-                {
-                  "type": "add_spell_prop",
-                  "base_spell": 3,
-                  "behavior": "modify",
-                  "target_part": "Grape Bomb",
-                  "multipliers": [
-                    25,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0
-                  ]
-                },
-                {
-                  "type": "stat_scaling",
-                  "slider": true,
-                  "slider_name": "Grape Bomb hits",
-                  "behavior": "modify",
-                  "slider_max": 1
-                }
-              ]
+              "effects": []
             }
           ]
         },
         {
           "threshold": 75,
-          "description": "Grape Bomb deals additional damage. </br> Grape Bomb gains +1 grape. </br> </br><span class='mc-white'>Total Damage</span>: +45% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: +45%)",
+          "description": "Grape Bomb has reduced spread and gains +1.25 Area of Effect.",
           "abilities": [
             {
               "base_abil": "Arrow Bomb",
               "properties": {
-                "grapes": 1
+                "aoe": 1.25
               },
-              "effects": [
-                {
-                  "type": "add_spell_prop",
-                  "base_spell": 3,
-                  "behavior": "modify",
-                  "target_part": "Grape Bomb",
-                  "multipliers": [
-                    45,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0
-                  ]
-                },
-                {
-                  "type": "stat_scaling",
-                  "slider": true,
-                  "slider_name": "Grape Bomb hits",
-                  "behavior": "modify",
-                  "slider_max": 1
-                }
-              ]
+              "effects": []
             }
           ]
         }
-      ],
-      "aliases": [
-        "grapeBombCount"
       ]
     },
     {
@@ -471,73 +411,117 @@
       ]
     },
     {
-      "displayName": "Aspect of the North Wind",
+      "displayName": "Aspect of the Pincushion",
       "id": 9,
       "tier": "Legendary",
       "tiers": [
         {
           "threshold": 1,
-          "description": "Snow Storm gains +1 Range.",
+          "description": "Buckshot spews +9 arrows.",
           "abilities": [
             {
+              "base_abil": "Arrow Shield",
               "dependencies": [
-                "Snow Storm"
+                "Buckshot"
               ],
               "properties": {
-                "range": 1
+                "arrows": 9
               },
-              "effects": []
+              "effects": [
+                {
+                  "type": "add_spell_prop",
+                  "base_spell": 4,
+                  "target_part": "Total Buckshot Damage",
+                  "hits": {
+                    "Single Buckshot Arrow": 9
+                  },
+                  "behavior": "modify"
+                }
+              ]
             }
           ]
         },
         {
           "threshold": 5,
-          "description": "Snow Storm gains +1.75 Range.",
+          "description": "Buckshot spews +16 arrows.",
           "abilities": [
             {
+              "base_abil": "Arrow Shield",
               "dependencies": [
-                "Snow Storm"
+                "Buckshot"
               ],
               "properties": {
-                "range": 1.75
+                "arrows": 16
               },
-              "effects": []
+              "effects": [
+                {
+                  "type": "add_spell_prop",
+                  "base_spell": 4,
+                  "target_part": "Total Buckshot Damage",
+                  "hits": {
+                    "Single Buckshot Arrow": 16
+                  },
+                  "behavior": "modify"
+                }
+              ]
             }
           ]
         },
         {
           "threshold": 30,
-          "description": "Snow Storm gains +2.5 Range.",
+          "description": "Buckshot spews +21 arrows.",
           "abilities": [
             {
+              "base_abil": "Arrow Shield",
               "dependencies": [
-                "Snow Storm"
+                "Buckshot"
               ],
               "properties": {
-                "range": 2.5
+                "arrows": 21
               },
-              "effects": []
+              "effects": [
+                {
+                  "type": "add_spell_prop",
+                  "base_spell": 4,
+                  "target_part": "Total Buckshot Damage",
+                  "hits": {
+                    "Single Buckshot Arrow": 21
+                  },
+                  "behavior": "modify"
+                }
+              ]
             }
           ]
         },
         {
           "threshold": 150,
-          "description": "Snow Storm gains +3 Range.",
+          "description": "Buckshot spews +25 arrows.",
           "abilities": [
             {
+              "base_abil": "Arrow Shield",
               "dependencies": [
-                "Snow Storm"
+                "Buckshot"
               ],
               "properties": {
-                "range": 3
+                "arrows": 25
               },
-              "effects": []
+              "effects": [
+                {
+                  "type": "add_spell_prop",
+                  "base_spell": 4,
+                  "target_part": "Total Buckshot Damage",
+                  "hits": {
+                    "Single Buckshot Arrow": 25
+                  },
+                  "behavior": "modify"
+                }
+              ]
             }
           ]
         }
       ],
       "aliases": [
-        "snowStormRange"
+        "buckshotCount"
       ]
     },
     {
@@ -547,6 +531,19 @@
       "tiers": [
         {
           "threshold": 1,
+          "description": "Shrapnel Bomb gains +5 shrapnel.",
+          "abilities": [
+            {
+              "base_abil": "Arrow Bomb",
+              "properties": {
+                "bombs": 5
+              },
+              "effects": []
+            }
+          ]
+        },
+        {
+          "threshold": 5,
           "description": "Shrapnel Bomb gains +8 shrapnel.",
           "abilities": [
             {
@@ -559,26 +556,13 @@
           ]
         },
         {
-          "threshold": 5,
-          "description": "Shrapnel Bomb gains +14 shrapnel.",
-          "abilities": [
-            {
-              "base_abil": "Arrow Bomb",
-              "properties": {
-                "bombs": 14
-              },
-              "effects": []
-            }
-          ]
-        },
-        {
           "threshold": 30,
-          "description": "Shrapnel Bomb gains +18 shrapnel.",
+          "description": "Shrapnel Bomb gains +11 shrapnel.",
           "abilities": [
             {
               "base_abil": "Arrow Bomb",
               "properties": {
-                "bombs": 18
+                "bombs": 11
               },
               "effects": []
             }
@@ -586,12 +570,12 @@
         },
         {
           "threshold": 150,
-          "description": "Shrapnel Bomb gains +22 shrapnel.",
+          "description": "Shrapnel Bomb gains +13 shrapnel.",
           "abilities": [
             {
               "base_abil": "Arrow Bomb",
               "properties": {
-                "bombs": 22
+                "bombs": 13
               },
               "effects": []
             }
@@ -892,7 +876,7 @@
         },
         {
           "threshold": 5,
-          "description": "Divine Intervention will cause Guardian Angels to fire 1.8x faster instead. </br> Triple Shots gains +2 arrows. </br> Main Attack Damage: -15%",
+          "description": "Divine Intervention will cause Guardian Angels to fire 1.8x faster instead, and cause explosive shots to deal +5% more damage. </br> Triple Shots gains +2 arrows. </br> Main Attack Damage: -15%",
           "abilities": [
             {
               "base_abil": "Arrow Shield",
@@ -1041,14 +1025,7 @@
                   "type": "stat_scaling",
                   "slider": true,
                   "slider_name": "Focus",
-                  "slider_max": 1,
-                  "output": {
-                    "type": "stat",
-                    "name": "damMult.Focus"
-                  },
-                  "scaling": [
-                    0
-                  ]
+                  "slider_max": 1
                 }
               ]
             }
@@ -1065,14 +1042,7 @@
                   "type": "stat_scaling",
                   "slider": true,
                   "slider_name": "Focus",
-                  "slider_max": 1,
-                  "output": {
-                    "type": "stat",
-                    "name": "damMult.Focus"
-                  },
-                  "scaling": [
-                    0
-                  ]
+                  "slider_max": 1
                 }
               ]
             }
@@ -1087,25 +1057,21 @@
       "tiers": [
         {
           "threshold": 1,
-          "description": "Patient Hunter gains +10% damage per second.",
-          "abilities": []
-        },
-        {
-          "threshold": 5,
-          "description": "Patient Hunter gains +10% damage per second. </br> Chilling Snare gains +3s Duration.",
+          "description": "Tangled Traps deal damage +25% faster.",
           "abilities": [
             {
               "base_abil": "Basaltic Trap",
-              "properties": {
-                "snare_duration": 3
-              },
+              "dependencies": [
+                "Tangled Traps"
+              ],
               "effects": [
                 {
                   "type": "add_spell_prop",
-                  "base_spell": 14,
-                  "target_part": "Total Damage",
+                  "base_spell": 7,
+                  "behavior": "modify",
+                  "target_part": "Wire DPS",
                   "hits": {
-                    "Fimbulwinter": 1
+                    "Line Damage Tick": 1
                   }
                 }
               ]
@@ -1113,24 +1079,71 @@
           ]
         },
         {
-          "threshold": 15,
-          "description": "Patient Hunter gains +15% damage per second. </br> Chilling Snare gains +3s Duration.",
+          "threshold": 5,
+          "description": "Tangled Traps deal damage +25% faster. </br> Rusted Maw gains +1 Area of Effect.",
           "abilities": [
             {
               "base_abil": "Basaltic Trap",
+              "dependencies": [
+                "Tangled Traps"
+              ],
+              "effects": [
+                {
+                  "type": "add_spell_prop",
+                  "base_spell": 7,
+                  "behavior": "modify",
+                  "target_part": "Wire DPS",
+                  "hits": {
+                    "Line Damage Tick": 1
+                  }
+                }
+              ]
+            },
+            {
+              "base_abil": "Rusted Maw",
+              "dependencies": [
+                "Rusted Maw"
+              ],
               "properties": {
-                "snare_duration": 3
+                "aoe": 1
+              },
+              "effects": []
+            }
+          ]
+        },
+        {
+          "threshold": 15,
+          "description": "Tangled Traps deal damage +25% faster and gain +0.5 Area of Effect. </br> Rusted Maw gains +1 Area of Effect.",
+          "abilities": [
+            {
+              "base_abil": "Basaltic Trap",
+              "dependencies": [
+                "Tangled Traps"
+              ],
+              "properties": {
+                "aoe": 0.5
               },
               "effects": [
                 {
                   "type": "add_spell_prop",
-                  "base_spell": 14,
-                  "target_part": "Total Damage",
+                  "base_spell": 7,
+                  "behavior": "modify",
+                  "target_part": "Wire DPS",
                   "hits": {
-                    "Fimbulwinter": 1
+                    "Line Damage Tick": 1
                   }
                 }
               ]
+            },
+            {
+              "base_abil": "Rusted Maw",
+              "dependencies": [
+                "Rusted Maw"
+              ],
+              "properties": {
+                "aoe": 1
+              },
+              "effects": []
             }
           ]
         }
@@ -1143,7 +1156,7 @@
       "tiers": [
         {
           "threshold": 1,
-          "description": "Increase your Hound's attack speed by +25%. </br> Increase your Snake's weakness effect by +2%. </br> Increase your Crow's distraction duration by +0.1s.",
+          "description": "Increase your Hound's attack speed by +25%. </br> Increase your Snake's weakness and poison vulnerability effects by +3%. </br> Increase your Crow's distraction duration by +0.1s.",
           "abilities": [
             {
               "base_abil": "Arrow Storm",
@@ -1159,46 +1172,11 @@
                     {
                       "type": "stat",
                       "name": "defMult.AbilityWeaken",
-                      "value": 2
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "base_abil": "Arrow Shield",
-              "effects": [
-                {
-                  "type": "add_spell_prop",
-                  "behavior": "modify",
-                  "target_part": "DPS",
-                  "base_spell": 8,
-                  "hits": {
-                    "Single Hit": 1.0
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "threshold": 15,
-          "description": "Increase your Hound's attack speed by +25% and movement speed by +25%. </br> Increase your Snake's weakness effect by +3%. </br> Increase your Crow's distraction duration by +0.15s.",
-          "abilities": [
-            {
-              "base_abil": "Arrow Storm",
-              "dependencies": [
-                "Ivyroot Mamba"
-              ],
-              "effects": [
-                {
-                  "type": "raw_stat",
-                  "behavior": "modify",
-                  "toggle": "Ivyroot Mamba",
-                  "bonuses": [
+                      "value": 3
+                    },
                     {
                       "type": "stat",
-                      "name": "defMult.AbilityWeaken",
+                      "name": "poisonMult.IvyrootMamba",
                       "value": 3
                     }
                   ]
@@ -1222,8 +1200,8 @@
           ]
         },
         {
-          "threshold": 75,
-          "description": "Increase your Hound's attack speed by +25% and movement speed by +50%. </br> Increase your Snake's weakness effect by +4%. </br> Increase your Crow's distraction duration by +0.2s.",
+          "threshold": 15,
+          "description": "Increase your Hound's attack speed by +25% and movement speed by +25%. </br> Increase your Snake's weakness and poison vulnerability effects by +4%. </br> Increase your Crow's distraction duration by +0.15s.",
           "abilities": [
             {
               "base_abil": "Arrow Storm",
@@ -1239,6 +1217,56 @@
                     {
                       "type": "stat",
                       "name": "defMult.AbilityWeaken",
+                      "value": 4
+                    },
+                    {
+                      "type": "stat",
+                      "name": "poisonMult.IvyrootMamba",
+                      "value": 4
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "base_abil": "Arrow Shield",
+              "effects": [
+                {
+                  "type": "add_spell_prop",
+                  "behavior": "modify",
+                  "target_part": "DPS",
+                  "base_spell": 8,
+                  "hits": {
+                    "Single Hit": 1.0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "threshold": 75,
+          "description": "Increase your Hound's attack speed by +25% and movement speed by +50%. </br> Increase your Snake's weakness and poison vulnerability effects by +4%. </br> Increase your Crow's distraction duration by +0.2s.",
+          "abilities": [
+            {
+              "base_abil": "Arrow Storm",
+              "dependencies": [
+                "Ivyroot Mamba"
+              ],
+              "effects": [
+                {
+                  "type": "raw_stat",
+                  "behavior": "modify",
+                  "toggle": "Ivyroot Mamba",
+                  "bonuses": [
+                    {
+                      "type": "stat",
+                      "name": "defMult.AbilityWeaken",
+                      "value": 4
+                    },
+                    {
+                      "type": "stat",
+                      "name": "poisonMult.IvyrootMamba",
                       "value": 4
                     }
                   ]
@@ -1292,33 +1320,30 @@
       ]
     },
     {
-      "displayName": "Aspect of the Barley-Woven",
+      "displayName": "Aspect of the Getaway",
       "id": 26,
       "tier": "Legendary",
       "tiers": [
         {
           "threshold": 1,
-          "description": "Increase Grappling Hook's range by +10%.",
+          "description": "Increase Grappling Hook's range by +10%. </br> Increase Escape's velocity by 12%.",
           "abilities": []
         },
         {
           "threshold": 5,
-          "description": "Increase Grappling Hook's range by +18%.",
+          "description": "Increase Grappling Hook's range by +18%. </br> Increase Escape's velocity by 18%.",
           "abilities": []
         },
         {
           "threshold": 30,
-          "description": "Increase Grappling Hook's range by +26%.",
+          "description": "Increase Grappling Hook's range by +26%. </br> Increase Escape's velocity by 22%.",
           "abilities": []
         },
         {
           "threshold": 150,
-          "description": "Increase Grappling Hook's range by +30%.",
+          "description": "Increase Grappling Hook's range by +30%. </br> Increase Escape's velocity by 25%.",
           "abilities": []
         }
-      ],
-      "aliases": [
-        "grappleHookRange"
       ]
     },
     {
@@ -1358,7 +1383,7 @@
       "tiers": [
         {
           "threshold": 1,
-          "description": "Guardian Angels gain +4 ammunition.",
+          "description": "Guardian Angels gain +3 additional ammunition and +6 maximum ammunition.",
           "abilities": [
             {
               "base_abil": "Arrow Shield",
@@ -1368,7 +1393,7 @@
                   "base_spell": 4,
                   "target_part": "Single Bow",
                   "hits": {
-                    "Single Shot": 4
+                    "Single Shot": 3
                   },
                   "behavior": "modify"
                 }
@@ -1378,7 +1403,27 @@
         },
         {
           "threshold": 15,
-          "description": "Guardian Angels gain +7 ammunition.",
+          "description": "Guardian Angels gain +5 additional ammunition and +10 maximum ammunition.",
+          "abilities": [
+            {
+              "base_abil": "Arrow Shield",
+              "effects": [
+                {
+                  "type": "add_spell_prop",
+                  "base_spell": 4,
+                  "target_part": "Single Bow",
+                  "hits": {
+                    "Single Shot": 5
+                  },
+                  "behavior": "modify"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "threshold": 75,
+          "description": "Guardian Angels gain +7 additional ammunition and +14 maximum ammunition.",
           "abilities": [
             {
               "base_abil": "Arrow Shield",
@@ -1389,26 +1434,6 @@
                   "target_part": "Single Bow",
                   "hits": {
                     "Single Shot": 7
-                  },
-                  "behavior": "modify"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "threshold": 75,
-          "description": "Guardian Angels gain +9 ammunition.",
-          "abilities": [
-            {
-              "base_abil": "Arrow Shield",
-              "effects": [
-                {
-                  "type": "add_spell_prop",
-                  "base_spell": 4,
-                  "target_part": "Single Bow",
-                  "hits": {
-                    "Single Shot": 9
                   },
                   "behavior": "modify"
                 }
@@ -1545,17 +1570,17 @@
         },
         {
           "threshold": 5,
-          "description": "Reduces Sniffer Dog's cooldown by -0.25s.",
+          "description": "Reduces Sniffer Dog's cooldown by -0.3s.",
           "abilities": []
         },
         {
           "threshold": 30,
-          "description": "Reduces Sniffer Dog's cooldown by -0.35s.",
+          "description": "Reduces Sniffer Dog's cooldown by -0.4s.",
           "abilities": []
         },
         {
           "threshold": 150,
-          "description": "Reduces Sniffer Dog's cooldown by -0.4s.",
+          "description": "Reduces Sniffer Dog's cooldown by -0.5s.",
           "abilities": []
         }
       ],
@@ -1794,29 +1819,6 @@
                 "aoe": 0.5
               },
               "effects": []
-            },
-            {
-              "base_abil": "Bash",
-              "dependencies": [
-                "Massive Bash"
-              ],
-              "properties": {},
-              "effects": [
-                {
-                  "type": "stat_scaling",
-                  "slider": true,
-                  "slider_name": "Corrupted",
-                  "output": {
-                    "type": "prop",
-                    "abil": "Bash",
-                    "name": "aoe"
-                  },
-                  "scaling": [
-                    0.005
-                  ],
-                  "max": 0.2
-                }
-              ]
             }
           ]
         },
@@ -1830,29 +1832,6 @@
                 "aoe": 0.9
               },
               "effects": []
-            },
-            {
-              "base_abil": "Bash",
-              "dependencies": [
-                "Massive Bash"
-              ],
-              "properties": {},
-              "effects": [
-                {
-                  "type": "stat_scaling",
-                  "slider": true,
-                  "slider_name": "Corrupted",
-                  "output": {
-                    "type": "prop",
-                    "abil": "Bash",
-                    "name": "aoe"
-                  },
-                  "scaling": [
-                    0.009
-                  ],
-                  "max": 0.36
-                }
-              ]
             }
           ]
         },
@@ -1866,29 +1845,6 @@
                 "aoe": 1.3
               },
               "effects": []
-            },
-            {
-              "base_abil": "Bash",
-              "dependencies": [
-                "Massive Bash"
-              ],
-              "properties": {},
-              "effects": [
-                {
-                  "type": "stat_scaling",
-                  "slider": true,
-                  "slider_name": "Corrupted",
-                  "output": {
-                    "type": "prop",
-                    "abil": "Bash",
-                    "name": "aoe"
-                  },
-                  "scaling": [
-                    0.013
-                  ],
-                  "max": 0.52
-                }
-              ]
             }
           ]
         },
@@ -1902,29 +1858,6 @@
                 "aoe": 1.5
               },
               "effects": []
-            },
-            {
-              "base_abil": "Bash",
-              "dependencies": [
-                "Massive Bash"
-              ],
-              "properties": {},
-              "effects": [
-                {
-                  "type": "stat_scaling",
-                  "slider": true,
-                  "slider_name": "Corrupted",
-                  "output": {
-                    "type": "prop",
-                    "abil": "Bash",
-                    "name": "aoe"
-                  },
-                  "scaling": [
-                    0.015
-                  ],
-                  "max": 0.6
-                }
-              ]
             }
           ]
         }
@@ -1940,22 +1873,22 @@
       "tiers": [
         {
           "threshold": 1,
-          "description": "Sparkling Hope requires -0.75% healing to activate.",
+          "description": "Sparkling Hope requires -0.5% healing to activate.",
           "abilities": []
         },
         {
           "threshold": 5,
-          "description": "Sparkling Hope requires -1.5% healing to activate.",
+          "description": "Sparkling Hope requires -0.8% healing to activate.",
           "abilities": []
         },
         {
           "threshold": 30,
-          "description": "Sparkling Hope requires -2% healing to activate.",
+          "description": "Sparkling Hope requires -1.2% healing to activate.",
           "abilities": []
         },
         {
           "threshold": 150,
-          "description": "Sparkling Hope requires -2.5% healing to activate.",
+          "description": "Sparkling Hope requires -1.5% healing to activate.",
           "abilities": []
         }
       ],
@@ -2315,7 +2248,7 @@
         },
         {
           "threshold": 5,
-          "description": "Mantle of the Bovemists gains +2 charges. </br> Sacred Surge spends -5 Holy Power to activate.",
+          "description": "Mantle of the Bovemists gains +2 charges. </br> Sacred Surge and Buried Light spend -5 Holy Power to activate.",
           "abilities": [
             {
               "base_abil": "Mantle of the Bovemists",
@@ -2328,12 +2261,12 @@
         },
         {
           "threshold": 15,
-          "description": "Mantle of the Bovemists gains +3 charges. </br> Sacred Surge spends -5 Holy Power to activate.",
+          "description": "Mantle of the Bovemists gains +3 charges. </br> Sacred Surge and Buried Light spend -5 Holy Power to activate.",
           "abilities": [
             {
               "base_abil": "Mantle of the Bovemists",
               "properties": {
-                "charges": 2
+                "charges": 3
               },
               "effects": []
             }
@@ -2352,20 +2285,20 @@
           "abilities": [
             {
               "base_abil": "Blood Pact",
-              "properties": {
-                "health_cost": -0.0525
-              },
-              "effects": []
-            },
-            {
-              "base_abil": "Blood Pact",
-              "dependencies": [
-                "Haemorrhage"
-              ],
-              "properties": {
-                "health_cost": -0.01725
-              },
-              "effects": []
+              "effects": [
+                {
+                  "type": "raw_stat",
+                  "bonuses": [
+                    {
+                      "type": "prop",
+                      "abil": "Blood Pact",
+                      "name": "health_cost",
+                      "mult": true,
+                      "value": 0.85
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -2376,20 +2309,22 @@
             {
               "base_abil": "Blood Pact",
               "properties": {
-                "health_cost": -0.0525,
                 "damage_boost": 6.65
               },
-              "effects": []
-            },
-            {
-              "base_abil": "Blood Pact",
-              "dependencies": [
-                "Haemorrhage"
-              ],
-              "properties": {
-                "health_cost": -0.01725
-              },
-              "effects": []
+              "effects": [
+                {
+                  "type": "raw_stat",
+                  "bonuses": [
+                    {
+                      "type": "prop",
+                      "abil": "Blood Pact",
+                      "name": "health_cost",
+                      "mult": true,
+                      "value": 0.85
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -2400,20 +2335,22 @@
             {
               "base_abil": "Blood Pact",
               "properties": {
-                "health_cost": -0.0525,
                 "damage_boost": 10
               },
-              "effects": []
-            },
-            {
-              "base_abil": "Blood Pact",
-              "dependencies": [
-                "Haemorrhage"
-              ],
-              "properties": {
-                "health_cost": -0.01725
-              },
-              "effects": []
+              "effects": [
+                {
+                  "type": "raw_stat",
+                  "bonuses": [
+                    {
+                      "type": "prop",
+                      "abil": "Blood Pact",
+                      "name": "health_cost",
+                      "mult": true,
+                      "value": 0.85
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -2441,7 +2378,7 @@
         },
         {
           "threshold": 5,
-          "description": "Pressure is stronger. </br> Bash gains +0.5x as many hits. </br> Uppercut deals +50% neutral and +8% Damage in all Elements. </br><span class='mc-white'>Total Damage</span>: +90%   </br>&emsp;(<span class='nDam'>Damage</span>: +50%)   </br>&emsp;(<span class='nDam'>Rainbow Damage</span>: +8%) </br> War Scream grants a higher damage boost. Effect: +3% Damage Bonus to Players",
+          "description": "Pressure is stronger. </br> Bash gains +0.5x as many hits. </br> Uppercut deals +50% neutral and +8% Damage in all Elements. </br><span class='mc-white'>Total Damage</span>: +90%   </br>&emsp;(<span class='nDam'>Damage</span>: +50%)   </br>&emsp;(<span class='nDam'>Rainbow Damage</span>: +8%) </br> War Scream grants a higher damage boost. Effect: +2% Damage Bonus to Players",
           "abilities": [
             {
               "base_abil": "War Scream",
@@ -2449,7 +2386,7 @@
                 "pressure_rainbow_uppercut": 8,
                 "pressure_neutral_uppercut": 50,
                 "pressure_bash_hits": 0.5,
-                "pressure_scream_boost": 3
+                "pressure_scream_boost": 2
               },
               "effects": []
             }
@@ -2630,31 +2567,6 @@
       ],
       "aliases": [
         "armourBreakerStrength"
-      ]
-    },
-    {
-      "displayName": "Aspect of the Tightrope Walk",
-      "id": 20,
-      "tier": "Fabled",
-      "tiers": [
-        {
-          "threshold": 1,
-          "description": "Brink of Madness activates at +4% higher Health.",
-          "abilities": []
-        },
-        {
-          "threshold": 15,
-          "description": "Brink of Madness activates at +6% higher Health.",
-          "abilities": []
-        },
-        {
-          "threshold": 75,
-          "description": "Brink of Madness activates at +8% higher Health.",
-          "abilities": []
-        }
-      ],
-      "aliases": [
-        "brinkThreshold"
       ]
     },
     {
@@ -2923,10 +2835,34 @@
               "effects": [
                 {
                   "type": "add_spell_prop",
-                  "base_spell": 9,
+                  "base_spell": 13,
                   "target_part": "Total Damage",
                   "hits": {
-                    "Spike Detonation Hit": 2
+                    "Spike Detonation Hit": 3
+                  }
+                }
+              ]
+            },
+            {
+              "base_abil": "Zenith Stance",
+              "dependencies": [
+                "Zenith Stance"
+              ],
+              "effects": [
+                {
+                  "type": "add_spell_prop",
+                  "base_spell": 12,
+                  "target_part": "Total Spell Damage",
+                  "hits": {
+                    "Total Spell DPS": 3
+                  }
+                },
+                {
+                  "type": "add_spell_prop",
+                  "base_spell": 12,
+                  "target_part": "Total Melee Damage",
+                  "hits": {
+                    "Total Melee DPS": 3
                   }
                 }
               ]
@@ -2948,7 +2884,31 @@
                   "base_spell": 9,
                   "target_part": "Total Damage",
                   "hits": {
-                    "Spike Detonation Hit": 2
+                    "Spike Detonation Hit": 3
+                  }
+                }
+              ]
+            },
+            {
+              "base_abil": "Zenith Stance",
+              "dependencies": [
+                "Zenith Stance"
+              ],
+              "effects": [
+                {
+                  "type": "add_spell_prop",
+                  "base_spell": 12,
+                  "target_part": "Total Spell Damage",
+                  "hits": {
+                    "Total Spell DPS": 3
+                  }
+                },
+                {
+                  "type": "add_spell_prop",
+                  "base_spell": 12,
+                  "target_part": "Total Melee Damage",
+                  "hits": {
+                    "Total Melee DPS": 3
                   }
                 }
               ]
@@ -2980,6 +2940,28 @@
         {
           "threshold": 150,
           "description": "Devout Union gains +4 Area of Effect.",
+          "abilities": []
+        }
+      ]
+    },
+    {
+      "displayName": "Aspect of the Unyielding",
+      "id": 20,
+      "tier": "Fabled",
+      "tiers": [
+        {
+          "threshold": 1,
+          "description": "Brink of Madness stores +8% of your maximum health.",
+          "abilities": []
+        },
+        {
+          "threshold": 15,
+          "description": "Brink of Madness stores +12% of your maximum health.",
+          "abilities": []
+        },
+        {
+          "threshold": 75,
+          "description": "Brink of Madness stores +15% of your maximum health.",
           "abilities": []
         }
       ]
@@ -3018,17 +3000,17 @@
       "tiers": [
         {
           "threshold": 1,
-          "description": "Fortitude gains +1.25s Duration.",
+          "description": "Fortitude gains +1s Duration.",
           "abilities": []
         },
         {
           "threshold": 15,
-          "description": "Fortitude gains +2.25s Duration.",
+          "description": "Fortitude gains +1.5s Duration.",
           "abilities": []
         },
         {
           "threshold": 75,
-          "description": "Fortitude gains +3s Duration.",
+          "description": "Fortitude gains +2s Duration.",
           "abilities": []
         }
       ],
@@ -3073,7 +3055,7 @@
         },
         {
           "threshold": 15,
-          "description": "Dimensional Tear and Rift Rupture gain +2 Area of Effect. </br> Dimensional Tear gains +5% Resistance.",
+          "description": "Dimensional Tear and Rift Rupture gain +2 Area of Effect. </br> Dimensional Tear grants +5% Resistance while standing in it.",
           "abilities": [
             {
               "base_abil": "Distortion",
@@ -3095,7 +3077,7 @@
         },
         {
           "threshold": 75,
-          "description": "Dimensional Tear and Rift Rupture gain +3 Area of Effect. </br> Dimensional Tear gains +5% Resistance.",
+          "description": "Dimensional Tear and Rift Rupture gain +3 Area of Effect. </br> Dimensional Tear grants +5% Resistance while standing in it.",
           "abilities": [
             {
               "base_abil": "Distortion",
@@ -3239,7 +3221,7 @@
       "tiers": [
         {
           "threshold": 1,
-          "description": "Ice Snake and Frozen Tornado gains +0.65 Area of Effect.",
+          "description": "Ice Snake and Frozen Tornado gains +0.65 Area of Effect. </br> Frost Dragon's Breath gains +1 Range.",
           "abilities": [
             {
               "base_abil": "Ice Snake",
@@ -3252,7 +3234,7 @@
         },
         {
           "threshold": 5,
-          "description": "Ice Snake and Frozen Tornado gains +1.15 Area of Effect.",
+          "description": "Ice Snake and Frozen Tornado gains +1.15 Area of Effect. </br> Frost Dragon's Breath gains +1.75 Range.",
           "abilities": [
             {
               "base_abil": "Ice Snake",
@@ -3265,7 +3247,7 @@
         },
         {
           "threshold": 30,
-          "description": "Ice Snake and Frozen Tornado gains +1.65 Area of Effect.",
+          "description": "Ice Snake and Frozen Tornado gains +1.65 Area of Effect. </br> Frost Dragon's Breath gains +2.25 Range.",
           "abilities": [
             {
               "base_abil": "Ice Snake",
@@ -3278,7 +3260,7 @@
         },
         {
           "threshold": 150,
-          "description": "Ice Snake and Frozen Tornado gains +2 Area of Effect.",
+          "description": "Ice Snake and Frozen Tornado gains +2 Area of Effect. </br> Frost Dragon's Breath gains +2.5 Range.",
           "abilities": [
             {
               "base_abil": "Ice Snake",
@@ -3478,7 +3460,7 @@
       "tiers": [
         {
           "threshold": 1,
-          "description": "Arcane Speed gains +5% speed.",
+          "description": "Arcane Speed grants +1% walk speed per cast and +5% maximum speed.",
           "abilities": [
             {
               "base_abil": "Heal",
@@ -3491,7 +3473,7 @@
         },
         {
           "threshold": 5,
-          "description": "Arcane Speed gains +10% speed.",
+          "description": "Arcane Speed grants +2% walk speed per cast and +10% maximum speed.",
           "abilities": [
             {
               "base_abil": "Heal",
@@ -3504,7 +3486,7 @@
         },
         {
           "threshold": 30,
-          "description": "Arcane Speed gains +15% speed.",
+          "description": "Arcane Speed grants +3% walk speed per cast and +15% maximum speed.",
           "abilities": [
             {
               "base_abil": "Heal",
@@ -3517,7 +3499,7 @@
         },
         {
           "threshold": 150,
-          "description": "Arcane Speed gains +20% speed.",
+          "description": "Arcane Speed grants +4% walk speed per cast and +20% maximum speed.",
           "abilities": [
             {
               "base_abil": "Heal",
@@ -3803,22 +3785,22 @@
       "tiers": [
         {
           "threshold": 1,
-          "description": "Time Dilation gains +0.35 Area of Effect.",
+          "description": "Time Dilation gains +1 Area of Effect.",
           "abilities": []
         },
         {
           "threshold": 5,
-          "description": "Time Dilation gains +0.6 Area of Effect.",
+          "description": "Time Dilation gains +1.75 Area of Effect.",
           "abilities": []
         },
         {
           "threshold": 30,
-          "description": "Time Dilation gains +0.85 Area of Effect.",
+          "description": "Time Dilation gains +2.5 Area of Effect.",
           "abilities": []
         },
         {
           "threshold": 150,
-          "description": "Time Dilation gains +1 Area of Effect.",
+          "description": "Time Dilation gains +3 Area of Effect.",
           "abilities": []
         }
       ],
@@ -3999,7 +3981,7 @@
         },
         {
           "threshold": 15,
-          "description": "Paradox delays +3% more damage and refunds +5% more mana.",
+          "description": "Paradox delays +3% more damage and refunds +3% more mana.",
           "abilities": []
         },
         {
@@ -4138,7 +4120,7 @@
         },
         {
           "threshold": 5,
-          "description": "Your Ultimate charges 20% faster. </br> Dawn spawns +30% more wisps. Gravitational Collapse lasts +2.5s longer. Tangled Origin attacks +15% faster.",
+          "description": "Your Ultimate charges 20% faster. </br> Dawn lasts +3s longer. Gravitational Collapse lasts +2.5s longer. Tangled Origin attacks +15% faster.",
           "abilities": [
             {
               "base_abil": "Tangled Origin",
@@ -4155,22 +4137,12 @@
                   }
                 }
               ]
-            },
-            {
-              "base_abil": "Dawn",
-              "dependencies": [
-                "Dawn"
-              ],
-              "properties": {
-                "wisp_count": 150
-              },
-              "effects": []
             }
           ]
         },
         {
           "threshold": 15,
-          "description": "Your Ultimate charges 25% faster. </br> Dawn spawns +30% more wisps. Gravitational Collapse lasts +2.5s longer. Tangled Origin attacks +15% faster.",
+          "description": "Your Ultimate charges 25% faster. </br> Dawn lasts +3s longer. Gravitational Collapse lasts +2.5s longer. Tangled Origin attacks +15% faster.",
           "abilities": [
             {
               "base_abil": "Tangled Origin",
@@ -4187,16 +4159,6 @@
                   }
                 }
               ]
-            },
-            {
-              "base_abil": "Dawn",
-              "dependencies": [
-                "Dawn"
-              ],
-              "properties": {
-                "wisp_count": 150
-              },
-              "effects": []
             }
           ]
         }
@@ -4455,7 +4417,7 @@
       "tiers": [
         {
           "threshold": 1,
-          "description": "Decrease your maximum Knives by -1. Increase the damage of each Knife by +4.5%.",
+          "description": "Decrease your maximum Knives by -1. Increase the damage of each Knife by +4.75%.",
           "abilities": [
             {
               "base_abil": "Nightcloak Knife",
@@ -4472,7 +4434,7 @@
                     }
                   ],
                   "scaling": [
-                    4.5
+                    4.75
                   ]
                 }
               ]
@@ -4481,7 +4443,7 @@
         },
         {
           "threshold": 15,
-          "description": "Decrease your maximum Knives by -2. Increase the damage of each Knife by +12%.",
+          "description": "Decrease your maximum Knives by -1. Increase the damage of each Knife by +6%.",
           "abilities": [
             {
               "base_abil": "Nightcloak Knife",
@@ -4490,7 +4452,7 @@
                   "type": "stat_scaling",
                   "slider": true,
                   "slider_name": "Knives Active",
-                  "slider_max": -2,
+                  "slider_max": -1,
                   "output": [
                     {
                       "type": "stat",
@@ -4498,7 +4460,7 @@
                     }
                   ],
                   "scaling": [
-                    12
+                    6
                   ]
                 }
               ]
@@ -4507,7 +4469,7 @@
         },
         {
           "threshold": 75,
-          "description": "Decrease your maximum Knives by -2. Increase the damage of each Knife by +14%.",
+          "description": "Decrease your maximum Knives by -1. Increase the damage of each Knife by +8%.",
           "abilities": [
             {
               "base_abil": "Nightcloak Knife",
@@ -4516,7 +4478,7 @@
                   "type": "stat_scaling",
                   "slider": true,
                   "slider_name": "Knives Active",
-                  "slider_max": -2,
+                  "slider_max": -1,
                   "output": [
                     {
                       "type": "stat",
@@ -4524,7 +4486,7 @@
                     }
                   ],
                   "scaling": [
-                    14
+                    8
                   ]
                 }
               ]
@@ -5114,17 +5076,17 @@
       "tiers": [
         {
           "threshold": 1,
-          "description": "Vanish's cooldown is reduced by -1.25s.",
+          "description": "Vanish's cooldown is reduced by -0.5s.",
           "abilities": []
         },
         {
           "threshold": 5,
-          "description": "Vanish's cooldown is reduced by -1.25s. </br> Satsujin's cooldown is reduced by -5s.",
+          "description": "Vanish's cooldown is reduced by -0.5s. </br> Satsujin's cooldown is reduced by -5s.",
           "abilities": []
         },
         {
           "threshold": 15,
-          "description": "Vanish's cooldown is reduced by -1.75s. </br> Satsujin's cooldown is reduced by -5s.",
+          "description": "Vanish's cooldown is reduced by -0.75s. </br> Satsujin's cooldown is reduced by -5s.",
           "abilities": []
         }
       ]
@@ -5646,7 +5608,7 @@
       "tiers": [
         {
           "threshold": 1,
-          "description": "Mystics Masks bonus effect is increased by 1.15x",
+          "description": "Mystic Masks' positive buffs are 10% stronger.",
           "abilities": [
             {
               "base_abil": "Uproot",
@@ -5660,7 +5622,7 @@
                       "abil": "Uproot",
                       "name": "lunatic_damage",
                       "mult": true,
-                      "value": 1.15
+                      "value": 1.1
                     }
                   ]
                 },
@@ -5672,7 +5634,7 @@
                       "abil": "Uproot",
                       "name": "fanatic_res",
                       "mult": true,
-                      "value": 1.15
+                      "value": 1.1
                     }
                   ]
                 },
@@ -5684,7 +5646,7 @@
                       "abil": "Uproot",
                       "name": "heretic_speed",
                       "mult": true,
-                      "value": 1.15
+                      "value": 1.1
                     }
                   ]
                 }
@@ -5694,7 +5656,7 @@
         },
         {
           "threshold": 15,
-          "description": "Mystics Masks bonus effect is increased by 1.2x",
+          "description": "Mystic Masks' positive buffs are 15% stronger.",
           "abilities": [
             {
               "base_abil": "Uproot",
@@ -5708,7 +5670,7 @@
                       "abil": "Uproot",
                       "name": "lunatic_damage",
                       "mult": true,
-                      "value": 1.2
+                      "value": 1.15
                     }
                   ]
                 },
@@ -5720,7 +5682,7 @@
                       "abil": "Uproot",
                       "name": "fanatic_res",
                       "mult": true,
-                      "value": 1.2
+                      "value": 1.15
                     }
                   ]
                 },
@@ -5732,7 +5694,7 @@
                       "abil": "Uproot",
                       "name": "heretic_speed",
                       "mult": true,
-                      "value": 1.2
+                      "value": 1.15
                     }
                   ]
                 }
@@ -5742,7 +5704,7 @@
         },
         {
           "threshold": 75,
-          "description": "Mystics Masks bonus effect is increased by 1.25x",
+          "description": "Mystic Masks' positive buffs are 20% stronger.",
           "abilities": [
             {
               "base_abil": "Uproot",
@@ -5756,7 +5718,7 @@
                       "abil": "Uproot",
                       "name": "lunatic_damage",
                       "mult": true,
-                      "value": 1.25
+                      "value": 1.2
                     }
                   ]
                 },
@@ -5768,7 +5730,7 @@
                       "abil": "Uproot",
                       "name": "fanatic_res",
                       "mult": true,
-                      "value": 1.25
+                      "value": 1.2
                     }
                   ]
                 },
@@ -5780,7 +5742,7 @@
                       "abil": "Uproot",
                       "name": "heretic_speed",
                       "mult": true,
-                      "value": 1.25
+                      "value": 1.2
                     }
                   ]
                 }
@@ -5821,7 +5783,7 @@
     },
     {
       "displayName": "Aspect of the Eternal Dance",
-      "id": 2,
+      "id": 27,
       "tier": "Fabled",
       "tiers": [
         {
@@ -6330,7 +6292,7 @@
         },
         {
           "threshold": 15,
-          "description": "Eye of the Storm strikes 0.3s faster. </br> Increase your maximum Surge by +1. </br> Increase the damage of your Ritual Circle. </br> </br><span class='mc-white'>Total Damage</span>: +10% (of your DPS)   </br>&emsp;(<span class='nDam'>Damage</span>: +10%)",
+          "description": "Eye of the Storm strikes 0.3s faster. </br> Increase your maximum Surge by +1. </br> Aura and Zealot's Bolts consume +5 Static.",
           "abilities": [
             {
               "base_abil": "Eye of the Storm",
@@ -6343,24 +6305,6 @@
                   "slider": true,
                   "slider_name": "Surge Stacks",
                   "slider_max": 1
-                }
-              ]
-            },
-            {
-              "base_abil": "Ritual Circle",
-              "effects": [
-                {
-                  "type": "add_spell_prop",
-                  "base_spell": 16,
-                  "target_part": "Damage per Stack",
-                  "multipliers": [
-                    10,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0
-                  ]
                 }
               ]
             }
@@ -6568,7 +6512,7 @@
               ]
             },
             {
-              "base_abil": "Hummingbirds' Song",
+              "base_abil": "Hummingbird's Song",
               "properties": {
                 "count": 1
               },
@@ -6628,7 +6572,7 @@
               ]
             },
             {
-              "base_abil": "Hummingbirds' Song",
+              "base_abil": "Hummingbird's Song",
               "properties": {
                 "count": 1
               },
@@ -6638,7 +6582,7 @@
                   "bonuses": [
                     {
                       "type": "prop",
-                      "abil": "Hummingbirds' Song",
+                      "abil": "Hummingbird's Song",
                       "name": "attack_frequency",
                       "mult": true,
                       "value": 1.25
@@ -6683,27 +6627,27 @@
     },
     {
       "displayName": "Aspect of Bile Waters",
-      "id": 17,
+      "id": 26,
       "tier": "Legendary",
       "tiers": [
         {
           "threshold": 1,
-          "description": "Corroded is +0.5% stronger.",
+          "description": "Corroded has it's maximum duration increased by 1s and Weathering duration is increased by 1s.",
           "abilities": []
         },
         {
           "threshold": 5,
-          "description": "Corroded is +1% stronger.",
+          "description": "Corroded has it's maximum duration increased by 2s and Weathering duration is increased by 2s.",
           "abilities": []
         },
         {
           "threshold": 30,
-          "description": "Corroded is +1.5% stronger.",
+          "description": "Corroded has it's maximum duration increased by 3s and Weathering duration is increased by 3s.",
           "abilities": []
         },
         {
           "threshold": 150,
-          "description": "Corroded is +2% stronger.",
+          "description": "Corroded has it's maximum duration increased by 4s and Weathering duration is increased by 4s.",
           "abilities": []
         }
       ],
@@ -6718,28 +6662,29 @@
       "tiers": [
         {
           "threshold": 1,
-          "description": "Your Puppets and Effigies move 10% faster.",
+          "description": "Your Puppets, Effigies and Nature's Jolt move 10% faster.",
           "abilities": []
         },
         {
           "threshold": 5,
-          "description": "Your Puppets and Effigies move 15% faster.",
+          "description": "Your Puppets, Effigies and Nature's Jolt move 15% faster.",
           "abilities": []
         },
         {
           "threshold": 30,
-          "description": "Your Puppets and Effigies move 20% faster.",
+          "description": "Your Puppets, Effigies and Nature's Jolt move 20% faster.",
           "abilities": []
         },
         {
           "threshold": 150,
-          "description": "Your Puppets and Effigies move 25% faster.",
+          "description": "Your Puppets, Effigies and Nature's Jolt move 25% faster.",
           "abilities": []
         }
       ],
       "aliases": [
         "puppetSpeed",
-        "effigySpeed"
+        "effigySpeed",
+        "naturesJoltSpeed"
       ]
     },
     {
@@ -6889,106 +6834,70 @@
     },
     {
       "displayName": "Aspect of Damnation",
-      "id": 22,
+      "id": 25,
       "tier": "Legendary",
       "tiers": [
         {
           "threshold": 1,
-          "description": "Increase Malediction's damage. \u2694 </br><span class='mc-white'>Total Damage</span>: +4% (of your DPS, as Main Attack damage)    (\u2723 Damage: +4%)",
+          "description": "Increase Malediction's damage. </br> \u2694 </br><span class='mc-white'>Total Damage</span>: +4% (of your DPS, as Main Attack damage)    (\u2723 Damage: +4%)",
           "abilities": [
             {
               "base_abil": 999,
               "dependencies": [
                 "Malediction"
               ],
-              "effects": [
-                {
-                  "type": "raw_stat",
-                  "toggle": "Activate Malediction",
-                  "bonuses": [
-                    {
-                      "type": "stat",
-                      "name": "nConvBase:0.Single Beam",
-                      "value": 4
-                    }
-                  ]
-                }
-              ]
+              "properties": {
+                "malediction_damage": 4
+              },
+              "effects": []
             }
           ]
         },
         {
           "threshold": 5,
-          "description": "Increase Malediction's damage. \u2694 </br><span class='mc-white'>Total Damage</span>: +6% (of your DPS, as Main Attack damage)    (\u2723 Damage: +6%)",
+          "description": "Increase Malediction's damage. </br> \u2694 </br><span class='mc-white'>Total Damage</span>: +6% (of your DPS, as Main Attack damage)    (\u2723 Damage: +6%)",
           "abilities": [
             {
               "base_abil": 999,
               "dependencies": [
                 "Malediction"
               ],
-              "effects": [
-                {
-                  "type": "raw_stat",
-                  "toggle": "Activate Malediction",
-                  "bonuses": [
-                    {
-                      "type": "stat",
-                      "name": "nConvBase:0.Single Beam",
-                      "value": 6
-                    }
-                  ]
-                }
-              ]
+              "properties": {
+                "malediction_damage": 6
+              },
+              "effects": []
             }
           ]
         },
         {
           "threshold": 30,
-          "description": "Increase Malediction's damage. \u2694 </br><span class='mc-white'>Total Damage</span>: +8% (of your DPS, as Main Attack damage)    (\u2723 Damage: +8%)",
+          "description": "Increase Malediction's damage. </br> \u2694 </br><span class='mc-white'>Total Damage</span>: +8% (of your DPS, as Main Attack damage)    (\u2723 Damage: +8%)",
           "abilities": [
             {
               "base_abil": 999,
               "dependencies": [
                 "Malediction"
               ],
-              "effects": [
-                {
-                  "type": "raw_stat",
-                  "toggle": "Activate Malediction",
-                  "bonuses": [
-                    {
-                      "type": "stat",
-                      "name": "nConvBase:0.Single Beam",
-                      "value": 8
-                    }
-                  ]
-                }
-              ]
+              "properties": {
+                "malediction_damage": 8
+              },
+              "effects": []
             }
           ]
         },
         {
           "threshold": 150,
-          "description": "Increase Malediction's damage. \u2694 </br><span class='mc-white'>Total Damage</span>: +10% (of your DPS, as Main Attack damage)    (\u2723 Damage: +10%)",
+          "description": "Increase Malediction's damage. </br> \u2694 </br><span class='mc-white'>Total Damage</span>: +10% (of your DPS, as Main Attack damage)    (\u2723 Damage: +10%)",
           "abilities": [
             {
               "base_abil": 999,
               "dependencies": [
                 "Malediction"
               ],
-              "effects": [
-                {
-                  "type": "raw_stat",
-                  "toggle": "Activate Malediction",
-                  "bonuses": [
-                    {
-                      "type": "stat",
-                      "name": "nConvBase:0.Single Beam",
-                      "value": 10
-                    }
-                  ]
-                }
-              ]
+              "properties": {
+                "malediction_damage": 10
+              },
+              "effects": []
             }
           ]
         }
@@ -7071,12 +6980,12 @@
         },
         {
           "threshold": 5,
-          "description": "Your Ultimate charges 20% faster. </br> Patchwork Abomination lasts +6s longer. Awakened lasts 5s longer. Monument to Gloom lasts +30% longer.",
+          "description": "Your Ultimate charges 20% faster. </br> Patchwork Abomination lasts 30% longer. Awakened lasts 20% longer. Monument to Gloom lasts 30% longer.",
           "abilities": []
         },
         {
           "threshold": 15,
-          "description": "Your Ultimate charges 25% faster. </br> Patchwork Abomination lasts +6s longer. Awakened lasts 5s longer. Monument to Gloom lasts +30% longer.",
+          "description": "Your Ultimate charges 25% faster. </br> Patchwork Abomination lasts 30% longer. Awakened lasts 20% longer. Monument to Gloom lasts 30% longer.",
           "abilities": []
         }
       ]
