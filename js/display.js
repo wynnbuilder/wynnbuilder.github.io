@@ -546,45 +546,25 @@ function displayExpandedItem(item, parent_id) {
                 } else if (id === "basedps") {
                     let base_dps_elem = make_elem("div", ["col"]); //["left", "itemp"]);
                     let real_dps = item.get("basedps");
-                    if (item.get("tier") !== "Crafted") {
-                        if (real_dps > 0){
-                            let basic_dps = make_elem("p", ["m-0"]);
-                            basic_dps.appendChild(make_elem("span", ["base_dps", "Damage"], {textContent: "Base DPS: "}));
-                            basic_dps.appendChild(make_elem("span", [], {textContent: real_dps.toFixed(1)}));
-                            base_dps_elem.appendChild(basic_dps);
-                        }
-                        
-                        if (item.get("powders").length > 0){
-                            real_dps = 0;
-                            for (damage_type of ["nDam", "fDam", "wDam", "aDam", "tDam", "eDam"]){
-                                let elem_dam = item.get(damage_type);
-                                elem_dam.split('-').map((d) => real_dps += parseInt(d));
-                            }
-                            real_dps *= baseDamageMultiplier[attackSpeeds.indexOf(item.get("atkSpd"))]/2;
-
-                            let pre_powder_dps = make_elem("p", ["m-0"]);
-                            pre_powder_dps.appendChild(make_elem("span", ["unpowdered_dps", "Damage"], {textContent: "Pre-Powder DPS: "}));
-                            pre_powder_dps.appendChild(make_elem("span", [], {textContent: real_dps.toFixed(1)}));
-                            base_dps_elem.appendChild(pre_powder_dps);
-                        }    
-                        
-                        if (item.get("slots") > 0){
-                            let e_max_powder = powderStats[powderLevelReq.findLastIndex((lev) => lev <= item.get("lvl"))];
-                            let powder_added_damage = (e_max_powder.min + e_max_powder.max)/2 * item.get("slots");
-                            powder_added_damage *= baseDamageMultiplier[attackSpeeds.indexOf(item.get("atkSpd"))];
-
-                            let post_powder_dps = make_elem("p", ["m-0"]);
-                            post_powder_dps.appendChild(make_elem("span", ["powdered_dps", "Damage"], {textContent: "Post-Powder DPS: "}));
-                            post_powder_dps.appendChild(make_elem("span", [], {textContent: (real_dps + powder_added_damage).toFixed(1)}));
-                            base_dps_elem.appendChild(post_powder_dps);
-                        }
-                        
-                    } else {
+                    if (real_dps > 0){
                         let basic_dps = make_elem("p", ["m-0"]);
                         basic_dps.appendChild(make_elem("span", ["base_dps", "Damage"], {textContent: "Base DPS: "}));
-                        basic_dps.appendChild(make_elem("span", [], {textContent: real_dps[0].toFixed(1) + "\u279c" + real_dps[1].toFixed(1)}));
+                        let text_content = item.get("tier") !== "Crafted" ? real_dps.toFixed(1) : real_dps[0].toFixed(1) + "\u279c" + real_dps[1].toFixed(1) //crafteds have 2 damage values
+                        basic_dps.appendChild(make_elem("span", [], {textContent: text_content}));
                         base_dps_elem.appendChild(basic_dps);
                     }
+                     
+                    if (item.get("slots") > 0 && item.get("powders").length == 0){ //has slots but no powders
+                        let e_max_powder = powderStats[powderLevelReq.findLastIndex((lev) => lev <= item.get("lvl"))];
+                        let powder_added_damage = (e_max_powder.min + e_max_powder.max)/2 * item.get("slots");
+                        powder_added_damage *= baseDamageMultiplier[attackSpeeds.indexOf(item.get("atkSpd"))];
+                        let post_powder_dps = make_elem("p", ["m-0"]);
+                        post_powder_dps.appendChild(make_elem("span", ["powdered_dps", "Damage"], {textContent: "Post-Powder DPS: "}));
+                        let text_content = item.get("tier") !== "Crafted" ? (real_dps + powder_added_damage).toFixed(1) : (real_dps[0] + powder_added_damage).toFixed(1) + "\u279c" + (real_dps[1] + powder_added_damage).toFixed(1) //crafteds have 2 damage values
+                        post_powder_dps.appendChild(make_elem("span", [], {textContent: text_content}));
+                        base_dps_elem.appendChild(post_powder_dps);
+                    }
+                
                     parent_div.append(base_dps_elem);
                 } else if (skp_order.includes(id)) { //id = str, dex, int, def, or agi
                     if (parent_div.nodeName === "table" && skp_order.includes(id) && item.get("tier") !== "Crafted") // this bit seems to be for the non-existant dps visualiser page, I guess it handles SP weird
