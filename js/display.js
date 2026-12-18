@@ -546,7 +546,7 @@ function displayExpandedItem(item, parent_id) {
                 } else if (id === "basedps") {
                     let base_dps_elem = make_elem("div", ["col"]); //["left", "itemp"]);
                     let real_dps = item.get("basedps");
-                    if (real_dps > 0){
+                    if (real_dps > 0 || real_dps[1] > 0){
                         let basic_dps = make_elem("p", ["m-0"]);
                         basic_dps.appendChild(make_elem("span", ["base_dps", "Damage"], {textContent: "Base DPS: "}));
                         let text_content = item.get("tier") !== "Crafted" ? real_dps.toFixed(1) : real_dps[0].toFixed(1) + "\u279c" + real_dps[1].toFixed(1) //crafteds have 2 damage values
