@@ -1570,11 +1570,20 @@ function builder_graph_init(skillpoints) {
         .link_to(atree_collect_spells, 'spells');
 
     // kinda janky, manually set atree and update. Some wasted compute here
-    if (atree_data !== null && atree_node.value !== null) { // janky check if atree is valid
+    if (atree_data !== null && atree_node.value !== null && atree_node.value.length > 0) { // janky check if atree is valid
         const atree_state = atree_state_node.value;
         if (atree_data.length > 0) {
             try {
-                const active_nodes = decodeAtree(atree_node.value, atree_data);
+                const decode_atree = (DECODE_ATREES && DECODE_ATREES !== ATREES)
+                    ? get_sorted_class_atree(DECODE_ATREES, class_node.value)
+                    : atree_node.value;
+                const { active_nodes, missing_names, bridged_names } = decodeAtreeForVersion(atree_node.value, atree_data, decode_atree);
+                if (missing_names.length > 0) {
+                    console.warn("Skipped abilities no longer present in updated ability tree:", missing_names);
+                }
+                if (bridged_names.length > 0) {
+                    console.info("Auto-bridged abilities to keep tree connected during upgrade:", bridged_names);
+                }
                 for (const node of active_nodes) {
                     atree_set_state(atree_state.get(node.ability.id), true);
                 }
@@ -1585,6 +1594,7 @@ function builder_graph_init(skillpoints) {
             }
         }
     }
+    DECODE_ATREES = ATREES;
 
     for (const aspect_input_node of aspect_inputs) {
         aspect_input_node.update();

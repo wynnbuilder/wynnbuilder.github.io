@@ -135,15 +135,25 @@ scaling_target: {
 
 // Space for big json data
 let ATREES;
+let DECODE_ATREES;
 /*
  * Load atree info remote DB (aka a big json file).
  */
-async function load_atree_data(version_str) {
+async function load_atree_data(version_str, decoding_version_str) {
     let getUrl = window.location;
     let baseUrl = `${getUrl.protocol}//${getUrl.host}/`;
     // No random string -- we want to use caching
     let url = `${baseUrl}/data/${version_str}/atree.json`;
-    ATREES = await (await fetch(url)).json();
+    if (decoding_version_str !== undefined && decoding_version_str !== version_str) {
+        let decoding_url = `${baseUrl}/data/${decoding_version_str}/atree.json`;
+        [ATREES, DECODE_ATREES] = await Promise.all([
+            fetch(url).then(res => res.json()),
+            fetch(decoding_url).then(res => res.json()),
+        ]);
+    } else {
+        ATREES = await (await fetch(url)).json();
+        DECODE_ATREES = ATREES;
+    }
     console.log("Loaded ability tree data");
 }
 

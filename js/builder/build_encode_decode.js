@@ -52,7 +52,7 @@ async function loadOlderVersion() {
     const decodingVersionName = wynn_version_names[decodingVersion];
     assert(decodingVersion <= wynn_version_id, "decoding version cannot be larger than the encoding version.");
     const loadPromises = [ 
-        load_atree_data(versionName),
+        load_atree_data(versionName, decodingVersionName),
         load_major_id_data(versionName),
         item_loader.load_old_version(versionName),
         ingredient_loader.load_old_version(versionName),
@@ -1079,6 +1079,293 @@ function decodeAtree(atree, bits) {
     }
     traverse(atree[0], new Map(), ret);
     return ret;
+}
+
+/**
+ * Match unmatched abilities between `decode_atree` and `target_atree` using
+ * graph neighborhood overlap (parents/children) and grid position.
+ *
+ * Returns a `Map<string, ATreeNode>` mapping old `display_name` to target node.
+ */
+function matchRenamedAtreeNodes(decode_atree, target_atree) {
+    const old_names = new Set(decode_atree.map(n => n.ability.display_name));
+    const new_names = new Set(target_atree.map(n => n.ability.display_name));
+    const unmatched_old = decode_atree.filter(n => !new_names.has(n.ability.display_name));
+    const unmatched_new = target_atree.filter(n => !old_names.has(n.ability.display_name));
+
+    const rename_map = new Map();
+    if (unmatched_old.length === 0 || unmatched_new.length === 0) {
+        return rename_map;
+    }
+
+    const extract_info = (node) => {
+        const parents = new Set(node.parents.map(p => p.ability.display_name));
+        const children = new Set(node.children.map(c => c.ability.display_name));
+        return {
+            node,
+            name: node.ability.display_name,
+            parents,
+            children,
+            neighbors: new Set([...parents, ...children]),
+            row: node.ability.display?.row,
+            col: node.ability.display?.col,
+            archetype: node.ability.archetype || "",
+        };
+    };
+
+    const count_overlap = (set_a, set_b) => {
+        let count = 0;
+        for (const item of set_a) {
+            if (set_b.has(item)) count++;
+        }
+        return count;
+    };
+
+    const old_infos = unmatched_old.map(extract_info);
+    const new_infos = unmatched_new.map(extract_info);
+    const candidates = [];
+
+    for (const oa of old_infos) {
+        for (const ob of new_infos) {
+            const same_pos = oa.row !== undefined && oa.row === ob.row && oa.col === ob.col;
+            const shared_parents = count_overlap(oa.parents, ob.parents);
+            const shared_children = count_overlap(oa.children, ob.children);
+            const shared_neighbors = count_overlap(oa.neighbors, ob.neighbors);
+            const union_neighbors = oa.neighbors.size + ob.neighbors.size - shared_neighbors;
+            const jaccard = union_neighbors > 0 ? shared_neighbors / union_neighbors : 0;
+
+            const is_graph_slot_match = shared_parents >= 1 && shared_children >= 1 && jaccard >= 0.5;
+            const is_same_tile_match = same_pos && shared_neighbors >= 1 && shared_neighbors * 3 >= union_neighbors;
+            if (!is_graph_slot_match && !is_same_tile_match) {
+                continue;
+            }
+
+            const dist = (oa.row !== undefined && ob.row !== undefined)
+                ? Math.abs(oa.row - ob.row) + Math.abs(oa.col - ob.col)
+                : 0;
+
+            candidates.push({
+                old_name: oa.name,
+                target_node: ob.node,
+                target_name: ob.name,
+                score: [
+                    (same_pos && shared_neighbors > 0) ? 1 : 0,
+                    jaccard,
+                    shared_neighbors,
+                    same_pos ? 1 : 0,
+                    oa.archetype === ob.archetype ? 1 : 0,
+                    -dist,
+                ],
+            });
+        }
+    }
+
+    candidates.sort((a, b) => {
+        for (let i = 0; i < a.score.length; i++) {
+            if (b.score[i] !== a.score[i]) {
+                return b.score[i] - a.score[i];
+            }
+        }
+        return 0;
+    });
+
+    const used_old = new Set();
+    const used_new = new Set();
+    for (const c of candidates) {
+        if (used_old.has(c.old_name) || used_new.has(c.target_name)) {
+            continue;
+        }
+        used_old.add(c.old_name);
+        used_new.add(c.target_name);
+        rename_map.set(c.old_name, c.target_node);
+    }
+
+    return rename_map;
+}
+
+/**
+ * Iteratively activate 1-hop bridge nodes in `target_atree` when a version
+ * update inserts or repositions choke-point abilities and disconnects
+ * downstream active nodes.
+ *
+ * Mutates `active_nodes` in place and returns the list of bridged display names.
+ */
+function bridgeDisconnectedAtreeNodes(decode_atree, old_active_nodes, target_atree, active_nodes) {
+    const old_names = new Set(decode_atree.map(n => n.ability.display_name));
+    const old_active_positions = new Set(
+        old_active_nodes
+            .filter(n => n.ability.display)
+            .map(n => `${n.ability.display.row},${n.ability.display.col}`)
+    );
+    const active_ids = new Set(active_nodes.map(n => n.ability.id));
+    const bridged_names = [];
+
+    const computeReachableState = () => {
+        const reachable = new Set();
+        const archetype_count = new Map();
+        let changed = true;
+        while (changed) {
+            changed = false;
+            for (const n of target_atree) {
+                const id = n.ability.id;
+                if (!active_ids.has(id) || reachable.has(id)) continue;
+                if (n.parents.length === 0 || n.parents.some(p => reachable.has(p.ability.id))) {
+                    reachable.add(id);
+                    const arch = n.ability.archetype;
+                    if (arch && arch !== "") {
+                        archetype_count.set(arch, (archetype_count.get(arch) || 0) + 1);
+                    }
+                    changed = true;
+                }
+            }
+        }
+        return { reachable, archetype_count };
+    };
+
+    const countUnlockedSubtree = (start_children, unreachable) => {
+        const seen = new Set();
+        const queue = [];
+        for (const ch of start_children) {
+            const cid = ch.ability.id;
+            if (unreachable.has(cid) && !seen.has(cid)) {
+                seen.add(cid);
+                queue.push(ch);
+            }
+        }
+        while (queue.length > 0) {
+            const cur = queue.shift();
+            for (const ch of cur.children) {
+                const cid = ch.ability.id;
+                if (unreachable.has(cid) && !seen.has(cid)) {
+                    seen.add(cid);
+                    queue.push(ch);
+                }
+            }
+        }
+        return seen.size;
+    };
+
+    while (true) {
+        const { reachable, archetype_count } = computeReachableState();
+        const unreachable = new Set();
+        for (const id of active_ids) {
+            if (!reachable.has(id)) unreachable.add(id);
+        }
+        if (unreachable.size === 0) break;
+
+        const blocked_by_active = new Set();
+        for (const n of target_atree) {
+            if (active_ids.has(n.ability.id)) {
+                for (const b of (n.ability.blockers || [])) {
+                    blocked_by_active.add(b);
+                }
+            }
+        }
+
+        const candidates = [];
+        for (const n of target_atree) {
+            const abil = n.ability;
+            const id = abil.id;
+            if (active_ids.has(id)) continue;
+            if (!n.parents.some(p => reachable.has(p.ability.id))) continue;
+
+            const unreach_children = n.children.filter(c => unreachable.has(c.ability.id));
+            if (unreach_children.length === 0) continue;
+
+            if (blocked_by_active.has(id)) continue;
+            if ((abil.blockers || []).some(b => active_ids.has(b))) continue;
+            if ((abil.dependencies || []).some(d => !reachable.has(d))) continue;
+
+            if (abil.archetype_req && abil.archetype_req > 0) {
+                const req_arch = (abil.req_archetype && abil.req_archetype !== "")
+                    ? abil.req_archetype
+                    : abil.archetype;
+                if ((archetype_count.get(req_arch) || 0) < abil.archetype_req) continue;
+            }
+
+            const is_new = !old_names.has(abil.display_name);
+            const on_old_active_tile = abil.display
+                ? old_active_positions.has(`${abil.display.row},${abil.display.col}`)
+                : false;
+            const unlocked_count = countUnlockedSubtree(unreach_children, unreachable);
+
+            candidates.push({
+                node: n,
+                score: [
+                    (is_new && on_old_active_tile) ? 1 : 0,
+                    is_new ? 1 : 0,
+                    on_old_active_tile ? 1 : 0,
+                    unlocked_count,
+                    -(abil.cost || 0),
+                ],
+            });
+        }
+
+        if (candidates.length === 0) break;
+
+        candidates.sort((a, b) => {
+            for (let i = 0; i < a.score.length; i++) {
+                if (b.score[i] !== a.score[i]) {
+                    return b.score[i] - a.score[i];
+                }
+            }
+            return 0;
+        });
+
+        const best = candidates[0].node;
+        active_ids.add(best.ability.id);
+        active_nodes.push(best);
+        bridged_names.push(best.ability.display_name);
+    }
+
+    return bridged_names;
+}
+
+/**
+ * Decode an ability tree bitvector using `decode_atree` (from the link's version)
+ * and map active nodes onto `target_atree` by `display_name`, falling back to
+ * structural matching for renamed abilities and 1-hop bridging for reworked paths.
+ *
+ * Returns `{ active_nodes, missing_names, bridged_names }`.
+ */
+function decodeAtreeForVersion(target_atree, bits, decode_atree = target_atree) {
+    if (!target_atree || target_atree.length === 0) {
+        return { active_nodes: [], missing_names: [], bridged_names: [] };
+    }
+    if (!decode_atree || decode_atree === target_atree) {
+        return { active_nodes: decodeAtree(target_atree, bits), missing_names: [], bridged_names: [] };
+    }
+    if (decode_atree.length === 0) {
+        return { active_nodes: [], missing_names: [], bridged_names: [] };
+    }
+
+    const old_active_nodes = decodeAtree(decode_atree, bits);
+    const target_by_name = new Map(target_atree.map(node => [node.ability.display_name, node]));
+    const active_nodes = [];
+    const missing_names = [];
+    let rename_map = null;
+
+    for (const old_node of old_active_nodes) {
+        const name = old_node.ability.display_name;
+        const target_node = target_by_name.get(name);
+        if (target_node !== undefined) {
+            active_nodes.push(target_node);
+        } else {
+            if (rename_map === null) {
+                rename_map = matchRenamedAtreeNodes(decode_atree, target_atree);
+            }
+            const renamed_node = rename_map.get(name);
+            if (renamed_node !== undefined) {
+                active_nodes.push(renamed_node);
+            } else {
+                missing_names.push(name);
+            }
+        }
+    }
+
+    const bridged_names = bridgeDisconnectedAtreeNodes(decode_atree, old_active_nodes, target_atree, active_nodes);
+
+    return { active_nodes, missing_names, bridged_names };
 }
 
 function copyTreeHash(atree) {
