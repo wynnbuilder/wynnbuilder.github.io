@@ -4,7 +4,7 @@
 
 let edit_id_field_counter = 0;
 let edited_ids = [];
-let consu_field_counter = 0;
+let consumable_id_counter = 0;
 let consumables_list = [];
 
 function populateBuildList() {
@@ -64,7 +64,7 @@ function loadBuild() {
 }
 
 function resetFields(){
-    resetConsumables(false);
+    resetConsumables();
     for (const i of powder_inputs) {
         setValue(i, "");
     }
@@ -100,7 +100,7 @@ function resetFields(){
         document.getElementById(elem + "_boost_armor_label").textContent = `% ${damageClasses[skp_order.indexOf(elem)+1]} Damage Boost: 0`;
     }
 
-    const nodes_to_reset = equip_inputs.concat(powder_nodes).concat(edit_input_nodes).concat([powder_special_input, boosts_node, armor_powder_node, consumables_node]);
+    const nodes_to_reset = equip_inputs.concat(powder_nodes).concat(edit_input_nodes).concat([powder_special_input, boosts_node, armor_powder_node]);
     for (const node of nodes_to_reset) {
         node.mark_dirty();
     }
@@ -290,7 +290,7 @@ function init_var_stat_maps() {
 }
 
 function create_edited_stat() {
-    let data = {};
+    let data = { stat_id: null };
     let row = make_elem("div", ["row"], {style: "margin-bottom: 1rem;"});
     data.div = row;
 
@@ -339,8 +339,15 @@ function create_edited_stat() {
 
     search_input.addEventListener("input", (event) => {
         const stat_id = var_stats_rev_map.get(search_input.value);
-        if (!stat_id || !player_build) return;
+        if (!stat_id || !player_build) {
+            search_input.classList.remove("is-invalid");
+            return;
+        }
+        const is_dup = edited_ids.some(r => r !== data && r.stat_id === stat_id);
+        search_input.classList.toggle("is-invalid", is_dup);
+        if (is_dup) return;
 
+        data.stat_id = stat_id;
         value.id = stat_id;
         base.id = stat_id + '-base';
         value.value = player_build.statMap.get(stat_id);
@@ -361,13 +368,19 @@ function create_edited_stat() {
             edit_agg_node.inputs.get(data.stat_node.name).translation = stat_id;
         }
 
-        edit_agg_node.mark_dirty().update();
-        data.stat_node.mark_dirty().update();
+        data.stat_node.mark_dirty();
+        edit_agg_node.mark_dirty();
+        data.stat_node.update();
+        edit_agg_node.update();
     });
 
     document.getElementById("edit-stat-container").appendChild(row);
     edited_ids.push(data);
-    init_stat_dropdown(data);
+    //needs to be async
+    init_stat_dropdown(data, async () => {
+        const used = new Set(edited_ids.filter(r => r !== data && r.stat_id).map(r => r.stat_id));
+        return var_stats_names.filter(name => !used.has(var_stats_rev_map.get(name)));
+    });
     return data;
 }
 
@@ -492,7 +505,7 @@ async function init() {
     init_consumable_drag();
 }
 
-function resolveConsumable(raw) {
+function resolve_consumable(raw) {
     const trimmed = raw.trim();
     if (!trimmed) return null;
 
@@ -507,20 +520,22 @@ function resolveConsumable(raw) {
         };
     }
 
-    const candidates = [];
+    const candidates = new Set();
+
+    // Trims wynncrafter link or CR-hash to just the hash
     for (const m of trimmed.matchAll(/crafter\/#(?:cr-)?([0-9A-Za-z+-]+)/gi)) {
-        candidates.push(m[1]);
+        candidates.add(m[1]);
     }
     for (const m of trimmed.matchAll(/(?:^|[^0-9A-Za-z+-])cr-([0-9A-Za-z+-]+)/gi)) {
-        candidates.push(m[1]);
+        candidates.add(m[1]);
     }
 
     for (const b64 of candidates) {
         try {
             const craft = decodeCraft({ hash: b64 });
             if (!craft || !craft.statMap) continue;
-            const cType = craft.statMap.get("type");
-            if (!consumableTypes.includes(cType)) continue;
+            const consumable_type = craft.statMap.get("type");
+            if (!consumableTypes.includes(consumable_type)) continue;
 
             const stats = new Map();
             const maxRolls = craft.statMap.get("maxRolls");
@@ -536,8 +551,8 @@ function resolveConsumable(raw) {
                 isCrafted: true,
                 hash: "CR-" + b64,
                 b64: b64,
-                type: cType,
-                dedupType: cType,
+                type: consumable_type,
+                dedupType: consumable_type,
                 stats: stats,
             };
         } catch (e) {
@@ -547,16 +562,14 @@ function resolveConsumable(raw) {
     return { valid: false };
 }
 
-function collectConsumableStats() {
+//dedupe priority & order of consu matters
+function collect_consumable_stats() {
     const claimed_by_type = new Map();
     const totals = new Map();
     const entries = [];
 
     for (const row of consumables_list) {
-        const resolved = resolveConsumable(row.input_elem.value);
-        if (resolved?.valid && resolved.isCrafted && row.input_elem.value !== resolved.hash) {
-            row.input_elem.value = resolved.hash;
-        }
+        const resolved = resolve_consumable(row.input_elem.value);
         const ignored_ids = new Set();
         if (resolved?.valid) {
             if (!claimed_by_type.has(resolved.dedupType)) {
@@ -577,10 +590,9 @@ function collectConsumableStats() {
     return { entries, totals };
 }
 
-function renderConsumableSummary(row, resolved, ignored_ids) {
+function render_consumable_summary(row, resolved, ignored_ids) {
     row.summary_elem.textContent = "";
     row.input_elem.classList.remove("is-invalid");
-    row.resolved = resolved;
 
     if (resolved === null) return;
 
@@ -588,6 +600,10 @@ function renderConsumableSummary(row, resolved, ignored_ids) {
         row.input_elem.classList.add("is-invalid");
         row.summary_elem.appendChild(make_elem("span", ["negative"], { textContent: "Invalid crafted hash" }));
         return;
+    }
+
+    if (resolved.isCrafted && row.input_elem.value !== resolved.hash) {
+        row.input_elem.value = resolved.hash;
     }
 
     const type_div = make_elem("div", ["consu-type"], {});
@@ -630,25 +646,24 @@ function renderConsumableSummary(row, resolved, ignored_ids) {
     row.summary_elem.appendChild(stats_div);
 }
 
-function reorder_consumable(data, new_index) {
-    const old_index = consumables_list.indexOf(data);
+function reorder_consumable(entry, new_index) {
+    const old_index = consumables_list.indexOf(entry);
     if (old_index === -1 || new_index < 0 || new_index >= consumables_list.length || old_index === new_index) return;
     consumables_list.splice(old_index, 1);
-    consumables_list.splice(new_index, 0, data);
+    consumables_list.splice(new_index, 0, entry);
     const container = document.getElementById("consumable-container");
-    data.div.remove();
-    container.insertBefore(data.div, container.children[new_index] || null);
+    container.append(...consumables_list.map(e => e.div));
     consumables_node.mark_dirty().update();
 }
 
-function move_consumable(data, delta) {
-    reorder_consumable(data, consumables_list.indexOf(data) + delta);
+function move_consumable(entry, delta) {
+    reorder_consumable(entry, consumables_list.indexOf(entry) + delta);
 }
 
 function create_consumable() {
-    const data = { resolved: null };
+    const entry = {};
     const row = make_elem("div", ["consumable-row"], {});
-    data.div = row;
+    entry.div = row;
 
     const top_row = make_elem("div", ["d-flex", "align-items-center", "gap-1"], {});
     const drag_handle = make_elem("img", ["reorder-consumable"], {
@@ -657,25 +672,25 @@ function create_consumable() {
     });
     const up_btn = make_elem("button", ["consu-move-btn", "consu-move-up"], { type: "button", title: "Move up" });
     up_btn.appendChild(make_elem("img", [], { src: "../media/icons/triangle.svg" }));
-    up_btn.addEventListener("click", () => move_consumable(data, -1));
+    up_btn.addEventListener("click", () => move_consumable(entry, -1));
 
     const down_btn = make_elem("button", ["consu-move-btn", "consu-move-down"], { type: "button", title: "Move down" });
     down_btn.appendChild(make_elem("img", [], { src: "../media/icons/triangle.svg" }));
-    down_btn.addEventListener("click", () => move_consumable(data, 1));
+    down_btn.addEventListener("click", () => move_consumable(entry, 1));
 
     const input_elem = make_elem("input",
         ["border-dark", "text-light", "dark-5", "rounded", "scaled-font", "form-control", "form-control-sm"],
-        { id: "consumable-input-" + consu_field_counter, type: "text", placeholder: "Consumable hash (CR-....) / crafter link" }
+        { id: "consumable-input-" + consumable_id_counter, type: "text", placeholder: "Consumable hash (CR-....) / crafter link" }
     );
-    consu_field_counter++;
-    data.input_elem = input_elem;
+    consumable_id_counter++;
+    entry.input_elem = input_elem;
 
     const trash = make_elem("img", ["m-0", "p-0"], {
         src: "../media/icons/trash.svg",
         style: "height: 1.75rem; cursor: pointer;",
     });
     trash.addEventListener("click", () => {
-        const idx = consumables_list.indexOf(data);
+        const idx = consumables_list.indexOf(entry);
         if (idx !== -1) consumables_list.splice(idx, 1);
         row.remove();
         consumables_node.mark_dirty().update();
@@ -685,30 +700,30 @@ function create_consumable() {
     row.appendChild(top_row);
 
     const summary_elem = make_elem("div", ["consu-summary"], {});
-    data.summary_elem = summary_elem;
+    entry.summary_elem = summary_elem;
     row.appendChild(summary_elem);
 
     input_elem.addEventListener("input", () => consumables_node.mark_dirty().update());
 
     document.getElementById("consumable-container").appendChild(row);
-    consumables_list.push(data);
-    init_stat_dropdown(data, Array.from(consumable_aliases.keys()), false, "Crafted", (selected) => {
+    consumables_list.push(entry);
+    init_stat_dropdown(entry, Array.from(consumable_aliases.keys()), false, "Crafted", (selected) => {
         const aliasVal = consumable_aliases.get(selected);
         return typeof aliasVal === "string" ? aliasVal : selected;
     });
-    input_elem.onclick = () => { if (!input_elem.value) data.autoComplete?.start(); };
+    input_elem.onclick = () => { if (!input_elem.value) entry.autoComplete?.start(); };
     input_elem.focus();
-    return data;
+    return entry;
 }
 
-function resetConsumables(update = true) {
+function resetConsumables() {
     consumables_list = [];
     const container = document.getElementById("consumable-container");
     if (container) container.textContent = "";
-    if (update) consumables_node.mark_dirty().update();
+    consumables_node.mark_dirty().update();
 }
 
-let currently_dragging_consu = null;
+let dragging_consumable = null;
 function init_consumable_drag() {
     const container = document.getElementById("consumable-container");
     if (!container) return;
@@ -726,9 +741,9 @@ function init_consumable_drag() {
         }
         const row_el = e.target.closest(".consumable-row");
         const idx = Array.from(container.children).indexOf(row_el);
-        currently_dragging_consu = consumables_list[idx] || null;
-        if (currently_dragging_consu) {
-            currently_dragging_consu.div.classList.add("consu-dragging");
+        dragging_consumable = consumables_list[idx] || null;
+        if (dragging_consumable) {
+            dragging_consumable.div.classList.add("consu-dragging");
             if (e.dataTransfer) {
                 e.dataTransfer.effectAllowed = "move";
                 e.dataTransfer.setData("text/plain", String(idx));
@@ -742,18 +757,18 @@ function init_consumable_drag() {
     container.addEventListener("dragend", function(e) {
         e.preventDefault();
         clear_drag_highlight();
-        if (currently_dragging_consu) {
-            currently_dragging_consu.div.classList.remove("consu-dragging");
+        if (dragging_consumable) {
+            dragging_consumable.div.classList.remove("consu-dragging");
         }
-        currently_dragging_consu = null;
+        dragging_consumable = null;
     });
 
     container.addEventListener("dragover", function(e) {
         e.preventDefault();
         clear_drag_highlight();
-        if (!currently_dragging_consu) return;
+        if (!dragging_consumable) return;
         const target_row = e.target.closest?.(".consumable-row");
-        if (target_row && target_row !== currently_dragging_consu.div) {
+        if (target_row && target_row !== dragging_consumable.div) {
             target_row.classList.add("filter-dragged-over");
         }
     });
@@ -761,13 +776,13 @@ function init_consumable_drag() {
     container.addEventListener("drop", function(e) {
         e.preventDefault();
         clear_drag_highlight();
-        if (!currently_dragging_consu) return;
+        if (!dragging_consumable) return;
         const target_row = e.target.closest?.(".consumable-row");
-        if (target_row && target_row !== currently_dragging_consu.div) {
-            reorder_consumable(currently_dragging_consu, Array.from(container.children).indexOf(target_row));
+        if (target_row && target_row !== dragging_consumable.div) {
+            reorder_consumable(dragging_consumable, Array.from(container.children).indexOf(target_row));
         }
-        currently_dragging_consu.div.classList.remove("consu-dragging");
-        currently_dragging_consu = null;
+        dragging_consumable.div.classList.remove("consu-dragging");
+        dragging_consumable = null;
     });
 }
 

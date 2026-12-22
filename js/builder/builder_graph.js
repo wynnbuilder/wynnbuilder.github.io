@@ -80,9 +80,10 @@ let consumables_node = new (class extends ComputeNode {
     constructor() { super('builder-consumable-input'); }
 
     compute_func() {
-        const { entries, totals } = collectConsumableStats();
+        const { entries, totals } = collect_consumable_stats();
+        // Renders row summaries inside node so UI stays synced
         for (const { row, resolved, ignored_ids } of entries) {
-            renderConsumableSummary(row, resolved, ignored_ids);
+            render_consumable_summary(row, resolved, ignored_ids);
         }
         return totals;
     }
@@ -1155,11 +1156,11 @@ const radiance_node = new (class extends ComputeNode {
                 }
             }
             
-            // Radiance only affects the skillpoints granted from items (and consu apparently?)
+            // Radiance  Radiance affects all non-assigned skill points (items, consus, raidbuffs) 
             const build = build_node.get_value() || player_build;
-            const consu_stats = consumables_node.get_value();
+            const consumable_stats = consumables_node.get_value();
             skp_order.forEach((skp, i) => {
-                const bonus_skp = (build?.total_item_skillpoints[i] || 0) + (consu_stats?.get(skp) || 0);
+                const bonus_skp = (build?.total_item_skillpoints[i] || 0) + (consumable_stats?.get(skp) || 0);
                 if (bonus_skp > 0) {
                     ret.set(skp, Math.floor(1e-9 + (ret.get(skp) || 0) + bonus_skp * (boost-1)));
                 }
