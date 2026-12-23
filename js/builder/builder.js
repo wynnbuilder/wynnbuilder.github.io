@@ -16,33 +16,68 @@ function populateBuildList() {
     }
 }
 
-function saveBuild() {
-    if (player_build) {
-        const savedBuilds = window.localStorage.getItem("builds") === null ? {} : JSON.parse(window.localStorage.getItem("builds"));
-        const saveName = document.getElementById("build-name").value;
-        const encodedBuild = encodeBuildLegacy(player_build);
-        if ((!Object.keys(savedBuilds).includes(saveName)
-                || document.getElementById("saved-error").textContent !== "") && encodedBuild !== "") {
-            savedBuilds[saveName] = encodedBuild.replace("#", "");
-            window.localStorage.setItem("builds", JSON.stringify(savedBuilds));
+const SAVED_BUILDS_KEY = "saved_builds";
 
-            document.getElementById("saved-error").textContent = "";
-            document.getElementById("saved-build").textContent = "Build saved locally";
-            
-            const buildList = document.getElementById("build-choice");
-            const buildOption = document.createElement("option");
-            buildOption.setAttribute("value", saveName);
-            buildList.appendChild(buildOption);
-        } else {
-            document.getElementById("saved-build").textContent = "";
-            if (encodedBuild === "") {
-                document.getElementById("saved-error").textContent = "Empty build";
-            }
-            else {
-                document.getElementById("saved-error").textContent = "Exists. Overwrite?";
-            }
-        }
+function readSavedBuilds() {
+    try {
+        const raw = window.localStorage.getItem(SAVED_BUILDS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+        return [];
     }
+}
+
+// Serializes so that /saved/ can render quickly and not need to fetch older versions
+function serializeSavedItem(item) {
+    const statMap = item?.statMap;
+    if (!statMap || statMap.has("NONE")) return null;
+    return {
+        name: statMap.get("displayName") || statMap.get("name") || "",
+        tier: statMap.get("tier") || "",
+        type: statMap.get("type") || "",
+    };
+}
+
+function getActiveArchetypes() {
+    const counts = {};
+    const atree = atree_node?.get_value();
+    const state = atree_state_node?.get_value();
+    if (!atree || !state) return counts;
+    for (const node of atree) {
+        const arch = node.ability.archetype;
+        if (!arch || !state.get(node.ability.id)?.active) continue;
+        counts[arch] = (counts[arch] || 0) + 1;
+    }
+    return counts;
+}
+
+function saveBuild(customName) {
+    const hash = location.hash.slice(1);
+    if (!player_build || !hash) return null;
+
+    const savedAt = new Date().toISOString();
+    const weapon = serializeSavedItem(player_build.weapon);
+    const className = weapon ? (wep_to_class.get(weapon.type) || "Saved") : "Saved";
+    const finalStats = stat_agg_node?.get_value();
+    
+    const entry = {
+        id: crypto.randomUUID(),
+        name: customName?.trim() || `${className} build from ${savedAt.slice(0, 19).replace("T", "-")}GMT`,
+        savedAt,
+        hash,
+        version: wynn_version_names[wynn_version_id] || "",
+        level: player_build.level,
+        weapon,
+        equipment: player_build.equipment.map(serializeSavedItem),
+        skillpoints: skp_order.map((skp, i) => finalStats?.get(skp) ?? skp_inputs[i]?.value ?? 0),
+        archetypes: getActiveArchetypes(),
+    };
+
+    const savedBuilds = readSavedBuilds();
+    savedBuilds.unshift(entry);
+    window.localStorage.setItem(SAVED_BUILDS_KEY, JSON.stringify(savedBuilds));
+    return entry;
 }
 
 function loadBuild() {
