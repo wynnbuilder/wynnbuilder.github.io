@@ -5,18 +5,15 @@
 let edit_id_field_counter = 0;
 let edited_ids = []
 
-function populateBuildList() {
-    const buildList = document.getElementById("build-choice");
-    const savedBuilds = window.localStorage.getItem("builds") === null ? {} : JSON.parse(window.localStorage.getItem("builds"));
-
-    for (const buildName of Object.keys(savedBuilds).sort()) {
-        const buildOption = document.createElement("option");
-        buildOption.setAttribute("value", buildName);
-        buildList.appendChild(buildOption);
-    }
-}
-
 const SAVED_BUILDS_KEY = "saved_builds";
+let save_btn_timer = null;
+
+function flashSaveButton(msg) {
+    if (!document.getElementById("save-button")) return;
+    setText("save-button", msg);
+    clearTimeout(save_btn_timer);
+    save_btn_timer = setTimeout(() => setText("save-button", "Save build"), 1000);
+}
 
 function readSavedBuilds() {
     try {
@@ -56,10 +53,17 @@ function saveBuild(customName) {
     const hash = location.hash.slice(1);
     if (!player_build || !hash) return null;
 
+    const savedBuilds = readSavedBuilds();
+    if (savedBuilds.some(b => b.hash === hash)) {
+        flashSaveButton("Already saved");
+        return null;
+    }
+
     const savedAt = new Date().toISOString();
     const weapon = serializeSavedItem(player_build.weapon);
     const className = weapon ? (wep_to_class.get(weapon.type) || "Saved") : "Saved";
     const finalStats = stat_agg_node?.get_value();
+    const defStats = finalStats ? getDefenseStats(finalStats) : null;
     
     const entry = {
         id: crypto.randomUUID(),
@@ -68,32 +72,18 @@ function saveBuild(customName) {
         hash,
         version: wynn_version_names[wynn_version_id] || "",
         level: player_build.level,
+        hp: defStats ? Math.round(defStats[0]) : null,
+        ehp: defStats ? Math.round(defStats[1][0]) : null,
         weapon,
         equipment: player_build.equipment.map(serializeSavedItem),
         skillpoints: skp_order.map((skp, i) => finalStats?.get(skp) ?? skp_inputs[i]?.value ?? 0),
         archetypes: getActiveArchetypes(),
     };
 
-    const savedBuilds = readSavedBuilds();
     savedBuilds.unshift(entry);
     window.localStorage.setItem(SAVED_BUILDS_KEY, JSON.stringify(savedBuilds));
+    flashSaveButton("Saved!");
     return entry;
-}
-
-function loadBuild() {
-    let savedBuilds = window.localStorage.getItem("builds") === null ? {} : JSON.parse(window.localStorage.getItem("builds"));
-    let saveName = document.getElementById("build-name").value;
-
-    if (Object.keys(savedBuilds).includes(saveName)) { 
-        // NOTE: this is broken since decodeBuild is async func.
-        // Doubly broken because of versioning... lets just kill this for now
-        decodeBuild(savedBuilds[saveName])
-        document.getElementById("loaded-error").textContent = "";
-        document.getElementById("loaded-build").textContent = "Build loaded";
-    } else {
-        document.getElementById("loaded-build").textContent = "";
-        document.getElementById("loaded-error").textContent = "Build doesn't exist";
-    }
 }
 
 function resetFields(){

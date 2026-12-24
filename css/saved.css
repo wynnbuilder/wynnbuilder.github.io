@@ -1,0 +1,247 @@
+.saved-page {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 1.5rem 1.25rem 3rem calc(var(--sidebar-width) + 1.25rem);
+}
+
+.saved-inner {
+    width: 100%;
+    max-width: 100rem;
+    margin: 0 auto;
+}
+
+.saved-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0.65rem 0.9rem;
+}
+
+.saved-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22.5rem), 1fr));
+    gap: 0.9rem;
+    justify-items: center;
+    align-items: stretch;
+}
+
+.saved-card {
+    width: 100%;
+    max-width: 26rem;
+    padding: 0.65rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.saved-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 2px solid #212529;
+}
+
+.saved-title-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    background-color: hsl(0, 0%, 21%);
+    border: 1px solid #212529;
+    color: #fff;
+    padding: 0.2rem 0.45rem;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.saved-title-input:focus {
+    outline: none;
+    border-color: #6c757d;
+}
+
+.saved-load-btn {
+    flex-shrink: 0;
+    text-decoration: none;
+    font-size: 0.82rem;
+    padding: 0.18rem 0.55rem;
+    border-style: solid;
+    border-width: 2px;
+    white-space: nowrap;
+}
+
+.saved-load-btn:hover {
+    color: #fff;
+    filter: brightness(1.2);
+}
+
+.saved-delete-btn {
+    flex-shrink: 0;
+    background: transparent;
+    border: none;
+    padding: 0.05rem;
+    opacity: 0.75;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.saved-delete-btn:hover {
+    opacity: 1;
+}
+
+.saved-delete-btn img {
+    height: 1.35rem;
+    width: 1.35rem;
+}
+
+.saved-card-body {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 0.75rem;
+    align-items: stretch;
+}
+
+.saved-col {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+}
+
+.saved-col-right {
+    justify-content: space-between;
+}
+
+.saved-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.16rem;
+}
+
+.saved-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.16rem;
+    padding-top: 0.38rem;
+    border-top: 2px solid #212529;
+}
+
+.saved-stat-row {
+    display: grid;
+    grid-template-columns: 1.375rem minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.38rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.3;
+    min-width: 0;
+}
+
+.saved-stat-icon {
+    width: 1.375rem;
+    text-align: center;
+    font-size: 0.85rem;
+    line-height: 1;
+}
+
+.saved-stat-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.saved-stat-val {
+    color: #fff;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.saved-item-row {
+    display: grid;
+    grid-template-columns: 1.375rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.4rem;
+    min-width: 0;
+}
+
+.saved-item-icon {
+    width: 1.375rem;
+    height: 1.375rem;
+    background-size: 1200% 100%;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+}
+
+.saved-item-name {
+    min-width: 0;
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.saved-item-empty {
+    color: #666;
+    font-weight: 400;
+}
+
+.saved-weapon-hero {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.4rem 0.25rem 0.05rem;
+    margin-top: auto;
+    border-top: 2px solid #212529;
+}
+
+.saved-weapon-hero .saved-item-icon {
+    flex: 0 0 2.375rem;
+    width: 2.375rem;
+    height: 2.375rem;
+}
+
+.saved-weapon-hero .saved-item-name {
+    font-size: 0.98rem;
+}
+
+.saved-arch-icon {
+    width: 1.375rem;
+    height: 1.375rem;
+    object-fit: contain;
+}
+
+.saved-card-footer {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #aaa;
+    padding-top: 0.25rem;
+    border-top: 2px solid #212529;
+}
+
+.saved-empty {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: #ccc;
+}
+
+@media screen and (max-width: 992px) {
+    .saved-page {
+        padding: calc(5vh + 1.5rem) 0.75rem 2rem;
+    }
+}
+
+@media screen and (max-width: 360px) {
+    .saved-card-body {
+        grid-template-columns: 1fr;
+    }
+
+    .saved-col-right {
+        gap: 0.4rem;
+        padding-top: 0.38rem;
+        border-top: 2px solid #212529;
+    }
+}
