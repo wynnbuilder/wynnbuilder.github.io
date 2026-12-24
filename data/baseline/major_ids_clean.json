@@ -5795,5 +5795,10 @@
                 ]
             }
         ]
+    },
+    "DUNE_RIDER": {
+        "displayName": "Dune Rider",
+        "description": "Frozen Tornado inherits the desert winds, dealing triple damage on first contact, gaining speed, and bouncing off walls.",
+        "abilities": []
     }
 }
