@@ -246,17 +246,33 @@ class ItemInputNode extends InputNode {
     }
 
     compute_func(input_map) {
-        // built on the assumption of no one will type in CI/CR letter by letter
         let item_text = this.input_field.value;
         if (!item_text) {
             return this.none_item;
         }
 
         let item;
-        if (item_text.slice(0, 3) == "CI-") { item = decodeCustom({ hash: item_text.substring(3) }); }
-        else if (item_text.slice(0, 3) == "CR-") { item = decodeCraft({ hash: item_text.substring(3) }); }
-        else if (itemMap.has(item_text)) { item = new Item(itemMap.get(item_text)); }
+        let normalized_hash = null;
+        if (itemMap.has(item_text)) { item = new Item(itemMap.get(item_text)); }
         else if (tomeMap.has(item_text)) { item = new Item(tomeMap.get(item_text)); }
+        else {
+            // Magical regex that checks CI/CR hashes and also crafter/# and custom/# links
+            const match = item_text.trim().match(/(?:custom\/#(?:ci-)?|(?:^|[^0-9A-Za-z+-])ci-)([0-9A-Za-z+-]+)|(?:crafter\/#(?:cr-)?|(?:^|[^0-9A-Za-z+-])cr-)([0-9A-Za-z+-]+)/i);
+            
+            if (match) {
+                try {
+                    const [prefix, b64, decode] = match[1] 
+                    ? ["CI", match[1], decodeCustom] 
+                    : ["CR", match[2], decodeCraft];
+
+                    const decoded = decode({ hash: b64 });
+                    if (decoded?.statMap) {
+                        item = decoded;
+                        normalized_hash = `${prefix}-${b64}`;
+                    }
+                } catch {}
+            }
+        }
 
         if (item) {
             let type_match;
@@ -279,6 +295,7 @@ class ItemInputNode extends InputNode {
                     item = new Craft(newRecipe, item.mat_tiers, item.ingreds, item.atkSpd, "");
                     item.setHash(encodeCraft(item).toB64());
                     this.input_field.value = item.hash;
+                    normalized_hash = null;
                     type_match = true;
                 }
             } else {
@@ -286,6 +303,9 @@ class ItemInputNode extends InputNode {
             }
 
             if (type_match) {
+                if (normalized_hash && this.input_field.value !== normalized_hash) {
+                    this.input_field.value = normalized_hash;
+                }
                 return item;
             }
         }
