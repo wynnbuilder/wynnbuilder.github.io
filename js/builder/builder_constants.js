@@ -198,15 +198,26 @@ let raid_buff_map = new Map([
 ]);
 
 const consumable_aliases = new Map([
-    ['windyAura', 'CR-48N8N8N8N8N8NKg00'],
-    ['wateryAura', 'CR-44N4N4N4N4N4NKg00'],
-    ['fieryAura', 'CR-4yEyEyEyEyEyEKg00'],
-    ['earthlyAura', 'CR-4WEWEWEWEWEWEKg00'],
-    //thunderAura and energeticAura intentional duplicate alias
-    ['thunderAura', 'CR-4mEmEmEmEmEmEKg00'],
-    ['energeticAura', 'CR-4mEmEmEmEmEmEKg00'],
-    ['dragonAura', 'CR-4iPiPiPiPiPiPKg00'],
-    ['mucoidMatter', 'CR-4GxGxGxGxGxGx4h00'],
+    ['Windy Aura scroll', 'CR-48N8N8N8N8N8NKg00'],
+    ['Watery Aura scroll', 'CR-44N4N4N4N4N4NKg00'],
+    ['Fiery Aura scroll', 'CR-4yEyEyEyEyEyEKg00'],
+    ['Earthly Aura scroll', 'CR-4WEWEWEWEWEWEKg00'],
+    //thunder aura and energetic aura are intentional duplicate alias
+    ['Thunder Aura scroll', 'CR-4mEmEmEmEmEmEKg00'],
+    ['Energetic Aura scroll', 'CR-4mEmEmEmEmEmEKg00'],
+    ['Dragon Aura scroll', 'CR-4iPiPiPiPiPiPKg00'],
+    ['Secret Herb scroll', 'CR-4KqKqKqKqKqKqKg00'],
+
+    ['Mucoid Matter food', 'CR-4GxGxGxGxGxGx4h00'],
+    ['Secret Herb food', 'CR-4KqKqKqKqKqKq4h00'],
+    ['Avos Heart food', 'CR-4aMaMaMaMaMaM4h00'],
+    ['Rainbow food', 'CR-4KnKnKnKnKnGo4h00'],
+    ['Red Mercury food', 'CR-4WKWKWKWKWKWK4h00'],
+    
+    ['Secret Herb potion', 'CR-4KqKqKqKqKqKqig00'],
+    ['Vista Mist potion', 'CR-4WoWoCqWoWoWRig00'],
+    ['Glacial Anomaly potion', 'CR-4SbSbSbCqWRSbig00'],
+
     ['Potion of Strength', { type: 'Stat Potion', dedupType: 'statPotion:str', stats: { str: 20, mdPct: 35 } }],
     ['Potion of Dexterity', { type: 'Stat Potion', dedupType: 'statPotion:dex', stats: { dex: 20, mdRaw: 125 } }],
     ['Potion of Intelligence', { type: 'Stat Potion', dedupType: 'statPotion:int', stats: { int: 20, sdPct: 24 } }],
