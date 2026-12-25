@@ -60,7 +60,7 @@
     z-index: 10;
 }
 
-@media(max-width: 1099px) {
+@media(max-width: 991px) {
     #search-container {
         margin-bottom: 8px;
         align-items: center;
@@ -103,7 +103,7 @@
     margin-left: 1.75em;
 }
 
-@media(max-width: 1099px) {
+@media(max-width: 991px) {
     #item-list {
         flex-flow: column;
         align-items: center;
@@ -132,7 +132,7 @@
     user-select: none;
 }
 
-@media(max-width: 1099px) {
+@media(max-width: 991px) {
     #scroll-up {
         display: block;
     }

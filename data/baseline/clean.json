@@ -226723,7 +226723,8 @@
         "Golem's Arm",
         "Boil Lance",
         "Cauterizer",
-        "Guard's Garment"
+        "Guard's Garment",
+        "Viscera Burst"
       ],
       "bonuses": [
         {
@@ -226874,7 +226875,7 @@
           "int": 15,
           "agi": 15,
           "def": 15,
-          "ms": 24,
+          "ms": 20,
           "thorns": 20,
           "ref": 20,
           "rDefPct": 50,
@@ -227291,6 +227292,32 @@
           "tDamRaw": 75,
           "spRaw2": -12,
           "xpb": 25
+        }
+      ]
+    },
+    "Twister": {
+      "items": [
+        "Glittering Heath",
+        "Lustrous Sands",
+        "Sands of Time"
+      ],
+      "bonuses": [
+        {},
+        {
+          "lb": 10,
+          "ls": 30,
+          "ms": 3,
+          "mainAttackRange": 10
+        },
+        {
+          "lb": 20,
+          "ls": 70,
+          "ms": 10,
+          "mainAttackRange": 30,
+          "spPct4": -15,
+          "majorIds": [
+            "DUNE_RIDER"
+          ]
         }
       ]
     }

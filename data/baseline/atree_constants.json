@@ -9257,6 +9257,7 @@
             "base_abil": "Ice Snake",
             "parents": [
                 "Frozen Tornado",
+                "Sentient Snake",
                 "Fortitude",
                 "Pyrokinesis"
             ],
@@ -17328,7 +17329,7 @@
         },
         {
             "display_name": "Totemic Shatter",
-            "desc": "While wearing the Mask of the Fanatic , your Totem will shatter upon impacting the ground, rapidly triggering 8s worth of its effects. </br> Regeneration will only heal 50% of its usual amount. </br> Additionally, Aura will radiate from yourself instead of your Totem.",
+            "desc": "While wearing the Mask of the Fanatic, your Totem will shatter upon impacting the ground, rapidly triggering 8s worth of its effects. </br> Regeneration will only heal 50% of its usual amount. </br> Additionally, Aura will radiate from yourself instead of your Totem.",
             "parents": [
                 "Imbued Totem",
                 "Cheaper Totem II",

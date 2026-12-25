@@ -18,7 +18,7 @@ const getQueryIdentifiers = (function() {
 function generateEntries(size, itemList, itemEntries) {
     for (let i = 0; i < size; i++) {
         const itemElem = document.createElement('div');
-        itemElem.classList.add('col-lg-3', 'col-sm-6', "p-2", "ing-stats");
+        itemElem.classList.add('col-lg-3', 'col-12', "p-2", "ing-stats");
         // itemElem.setAttribute('id', `item-entry-${i}`);
         itemList.append(itemElem);
         itemEntries.push(itemElem);
