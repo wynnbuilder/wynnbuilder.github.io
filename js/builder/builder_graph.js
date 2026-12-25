@@ -76,6 +76,19 @@ let boosts_node = new (class extends ComputeNode {
     }
 })().update();
 
+let consumables_node = new (class extends ComputeNode {
+    constructor() { super('builder-consumable-input'); }
+
+    compute_func() {
+        const { entries, totals } = collect_consumable_stats();
+        // Renders row summaries inside node so UI stays synced
+        for (const { row, resolved, ignored_ids } of entries) {
+            render_consumable_summary(row, resolved, ignored_ids);
+        }
+        return totals;
+    }
+})();
+
 let raid_buff_node = new (class extends ComputeNode {
     constructor() { super('builder-raid-buff-input'); }
 
@@ -1163,10 +1176,13 @@ const radiance_node = new (class extends ComputeNode {
                 }
             }
             
-            // Radiance only affects the skillpoints granted from items (and consu apparently?)
+            // Radiance  Radiance affects all non-assigned skill points (items, consus, raidbuffs) 
+            const build = build_node.get_value() || player_build;
+            const consumable_stats = consumables_node.get_value();
             skp_order.forEach((skp, i) => {
-                if ((player_build.total_item_skillpoints[i] || 0) > 0) {
-                    ret.set(skp, Math.floor((ret.get(skp) || 0) + player_build.total_item_skillpoints[i] * (boost-1)));
+                const bonus_skp = (build?.total_item_skillpoints[i] || 0) + (consumable_stats?.get(skp) || 0);
+                if (bonus_skp > 0) {
+                    ret.set(skp, Math.floor(1e-9 + (ret.get(skp) || 0) + bonus_skp * (boost-1)));
                 }
             });
             return ret;
@@ -1540,6 +1556,7 @@ function builder_graph_init(skillpoints) {
     raid_buff_node.link_to(edit_agg_node, 'stats');
 
     pre_scale_agg_node.link_to(raid_buff_node);
+    pre_scale_agg_node.link_to(consumables_node, 'consumables');
 
     // Phase 3/3: Set up atree and aspect stuff.
 
@@ -1585,6 +1602,7 @@ function builder_graph_init(skillpoints) {
     armor_powder_node.update();
     level_input.update();
     raid_buff_node.update();
+    consumables_node.update();
 
     atree_graph_creator = new AbilityTreeEnsureNodesNode(build_node, stat_agg_node)
         .link_to(atree_collect_spells, 'spells');

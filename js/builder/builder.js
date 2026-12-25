@@ -3,7 +3,9 @@
  */
 
 let edit_id_field_counter = 0;
-let edited_ids = []
+let edited_ids = [];
+let consumable_id_counter = 0;
+let consumables_list = [];
 
 function populateBuildList() {
     const buildList = document.getElementById("build-choice");
@@ -62,6 +64,7 @@ function loadBuild() {
 }
 
 function resetFields(){
+    resetConsumables();
     for (const i of powder_inputs) {
         setValue(i, "");
     }
@@ -287,7 +290,7 @@ function init_var_stat_maps() {
 }
 
 function create_edited_stat() {
-    let data = {};
+    let data = { stat_id: null };
     let row = make_elem("div", ["row"], {style: "margin-bottom: 1rem;"});
     data.div = row;
 
@@ -336,8 +339,15 @@ function create_edited_stat() {
 
     search_input.addEventListener("input", (event) => {
         const stat_id = var_stats_rev_map.get(search_input.value);
-        if (!stat_id || !player_build) return;
+        if (!stat_id || !player_build) {
+            search_input.classList.remove("is-invalid");
+            return;
+        }
+        const is_dup = edited_ids.some(r => r !== data && r.stat_id === stat_id);
+        search_input.classList.toggle("is-invalid", is_dup);
+        if (is_dup) return;
 
+        data.stat_id = stat_id;
         value.id = stat_id;
         base.id = stat_id + '-base';
         value.value = player_build.statMap.get(stat_id);
@@ -358,54 +368,59 @@ function create_edited_stat() {
             edit_agg_node.inputs.get(data.stat_node.name).translation = stat_id;
         }
 
-        edit_agg_node.mark_dirty().update();
-        data.stat_node.mark_dirty().update();
+        data.stat_node.mark_dirty();
+        edit_agg_node.mark_dirty();
+        data.stat_node.update();
+        edit_agg_node.update();
     });
 
     document.getElementById("edit-stat-container").appendChild(row);
     edited_ids.push(data);
-    init_stat_dropdown(data);
+    //needs to be async
+    init_stat_dropdown(data, async () => {
+        const used = new Set(edited_ids.filter(r => r !== data && r.stat_id).map(r => r.stat_id));
+        return var_stats_names.filter(name => !used.has(var_stats_rev_map.get(name)));
+    });
     return data;
 }
 
-function init_stat_dropdown(stat_block) {
+function init_stat_dropdown(stat_block, src = var_stats_names, showNoResults = true, extraItemClass = null, translator = (v) => v) {
     let field_choice = stat_block.input_elem;
+    const itemClasses = extraItemClass ? ["scaled-font", "search-item", extraItemClass] : ["scaled-font", "search-item"];
     stat_block.autoComplete = new autoComplete({
-        data: {
-            src: var_stats_names,
-        },  
+        data: { src },
         threshold: 0,
         selector: "#" + field_choice.id,
         wrapper: false,
         resultsList: {
             maxResults: 100,
             tabSelect: true,
-            noResults: true,
+            noResults: showNoResults,
             class: "search-box dark-7 rounded-bottom px-2 fw-bold dark-shadow-sm",
             element: (list, data) => {
                 let position = field_choice.getBoundingClientRect();
-                list.style.top = position.bottom + window.scrollY +"px";
-                list.style.left = position.x+"px";
+                list.style.top = position.bottom + window.scrollY + "px";
+                list.style.left = position.x + "px";
                 list.style.width = "fit-content";
-                list.style.maxHeight = position.height * 4 +"px";
-                list.style.whiteSpace = "nowrap"; 
-                if (!data.results.length) {
+                list.style.maxHeight = position.height * 5 + "px";
+                list.style.whiteSpace = "nowrap";
+                if (showNoResults && !data.results.length) {
                     const message = make_elem('li', ['scaled-font'], {textContent: "No results found!"});
                     list.prepend(message);
-                };
+                }
             },
         },
         resultItem: {
-            class: "scaled-font search-item",
+            class: itemClasses.join(" "),
             selected: "dark-5",
         },
         events: {
             input: {
                 selection: (event) => {
                     if (event.detail.selection.value) {
-                        event.target.value = event.detail.selection.value;
+                        event.target.value = translator(event.detail.selection.value);
                         field_choice.dispatchEvent(new Event('input'));
-                    };
+                    }
                 },
             },
         }
@@ -487,6 +502,288 @@ async function init() {
         }
     }
     init_var_stat_maps();
+    init_consumable_drag();
+}
+
+function resolve_consumable(raw) {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+
+    const preset = consumable_aliases.get(trimmed);
+    if (preset && typeof preset === "object") {
+        return {
+            valid: true,
+            isCrafted: false,
+            type: preset.type,
+            dedupType: preset.dedupType,
+            stats: new Map(Object.entries(preset.stats)),
+        };
+    }
+
+    const candidates = new Set();
+
+    // Trims wynncrafter link or CR-hash to just the hash
+    for (const m of trimmed.matchAll(/crafter\/#(?:cr-)?([0-9A-Za-z+-]+)/gi)) {
+        candidates.add(m[1]);
+    }
+    for (const m of trimmed.matchAll(/(?:^|[^0-9A-Za-z+-])cr-([0-9A-Za-z+-]+)/gi)) {
+        candidates.add(m[1]);
+    }
+
+    for (const b64 of candidates) {
+        try {
+            const craft = decodeCraft({ hash: b64 });
+            if (!craft || !craft.statMap) continue;
+            const consumable_type = craft.statMap.get("type");
+            if (!consumableTypes.includes(consumable_type)) continue;
+
+            const stats = new Map();
+            const maxRolls = craft.statMap.get("maxRolls");
+            if (maxRolls) {
+                for (const [id, val] of maxRolls.entries()) {
+                    if (val !== 0) {
+                        stats.set(id, val);
+                    }
+                }
+            }
+            return {
+                valid: true,
+                isCrafted: true,
+                hash: "CR-" + b64,
+                b64: b64,
+                type: consumable_type,
+                dedupType: consumable_type,
+                stats: stats,
+            };
+        } catch (e) {
+            continue;
+        }
+    }
+    return { valid: false };
+}
+
+//dedupe priority & order of consu matters
+function collect_consumable_stats() {
+    const claimed_by_type = new Map();
+    const totals = new Map();
+    const entries = [];
+
+    for (const row of consumables_list) {
+        const resolved = resolve_consumable(row.input_elem.value);
+        const ignored_ids = new Set();
+        if (resolved?.valid) {
+            if (!claimed_by_type.has(resolved.dedupType)) {
+                claimed_by_type.set(resolved.dedupType, new Set());
+            }
+            const claimed = claimed_by_type.get(resolved.dedupType);
+            for (const [id, val] of resolved.stats.entries()) {
+                if (claimed.has(id)) {
+                    ignored_ids.add(id);
+                } else {
+                    claimed.add(id);
+                    totals.set(id, (totals.get(id) || 0) + val);
+                }
+            }
+        }
+        entries.push({ row, resolved, ignored_ids });
+    }
+    return { entries, totals };
+}
+
+function render_consumable_summary(row, resolved, ignored_ids) {
+    row.summary_elem.textContent = "";
+    row.input_elem.classList.remove("is-invalid");
+
+    if (resolved === null) return;
+
+    if (!resolved.valid) {
+        row.input_elem.classList.add("is-invalid");
+        row.summary_elem.appendChild(make_elem("span", ["negative"], { textContent: "Invalid crafted hash" }));
+        return;
+    }
+
+    if (resolved.isCrafted && row.input_elem.value !== resolved.hash) {
+        row.input_elem.value = resolved.hash;
+    }
+
+    const type_div = make_elem("div", ["consu-type"], {});
+    if (resolved.isCrafted) {
+        type_div.appendChild(make_elem("a", ["Crafted", "fw-bold", "consu-link"], {
+            textContent: capitalizeFirst(resolved.type),
+            href: "../crafter/#" + resolved.b64,
+            target: "_blank",
+        }));
+    } else {
+        type_div.appendChild(make_elem("span", ["Crafted", "fw-bold"], {
+            textContent: resolved.type,
+        }));
+    }
+    row.summary_elem.appendChild(type_div);
+
+    const stats_div = make_elem("div", ["consu-stats"], {});
+    if (resolved.stats.size === 0) {
+        stats_div.appendChild(make_elem("span", ["mc-gray"], { textContent: "No rolled IDs" }));
+    } else {
+        let first = true;
+        for (const [id, val] of resolved.stats.entries()) {
+            if (!first) {
+                stats_div.appendChild(document.createTextNode(", "));
+            }
+            first = false;
+
+            const statName = (idPrefixes[id] || id).split(":")[0];
+            const suffix = idSuffixes[id] || "";
+            const signedVal = (val > 0 ? "+" : "") + val + suffix;
+            let colorClass = "mc-gray";
+            if (val !== 0) {
+                const isGood = reversedIDs.includes(id) ? val < 0 : val > 0;
+                colorClass = isGood ? "positive" : "negative";
+            }
+            const classes = ignored_ids.has(id) ? [colorClass, "consu-ignored"] : [colorClass];
+            stats_div.appendChild(make_elem("span", classes, { textContent: `${signedVal} ${statName}` }));
+        }
+    }
+    row.summary_elem.appendChild(stats_div);
+}
+
+function reorder_consumable(entry, new_index) {
+    const old_index = consumables_list.indexOf(entry);
+    if (old_index === -1 || new_index < 0 || new_index >= consumables_list.length || old_index === new_index) return;
+    consumables_list.splice(old_index, 1);
+    consumables_list.splice(new_index, 0, entry);
+    const container = document.getElementById("consumable-container");
+    container.append(...consumables_list.map(e => e.div));
+    consumables_node.mark_dirty().update();
+}
+
+function move_consumable(entry, delta) {
+    reorder_consumable(entry, consumables_list.indexOf(entry) + delta);
+}
+
+function create_consumable() {
+    const entry = {};
+    const row = make_elem("div", ["consumable-row"], {});
+    entry.div = row;
+
+    const top_row = make_elem("div", ["d-flex", "align-items-center", "gap-1"], {});
+    const drag_handle = make_elem("img", ["reorder-consumable"], {
+        src: "../media/icons/3-lines.svg",
+        draggable: "true",
+    });
+    const up_btn = make_elem("button", ["consu-move-btn", "consu-move-up"], { type: "button", title: "Move up" });
+    up_btn.appendChild(make_elem("img", [], { src: "../media/icons/triangle.svg" }));
+    up_btn.addEventListener("click", () => move_consumable(entry, -1));
+
+    const down_btn = make_elem("button", ["consu-move-btn", "consu-move-down"], { type: "button", title: "Move down" });
+    down_btn.appendChild(make_elem("img", [], { src: "../media/icons/triangle.svg" }));
+    down_btn.addEventListener("click", () => move_consumable(entry, 1));
+
+    const input_elem = make_elem("input",
+        ["border-dark", "text-light", "dark-5", "rounded", "scaled-font", "form-control", "form-control-sm"],
+        { id: "consumable-input-" + consumable_id_counter, type: "text", placeholder: "Consumable hash (CR-....) / crafter link" }
+    );
+    consumable_id_counter++;
+    entry.input_elem = input_elem;
+
+    const trash = make_elem("img", ["m-0", "p-0"], {
+        src: "../media/icons/trash.svg",
+        style: "height: 1.75rem; cursor: pointer;",
+    });
+    trash.addEventListener("click", () => {
+        const idx = consumables_list.indexOf(entry);
+        if (idx !== -1) consumables_list.splice(idx, 1);
+        row.remove();
+        consumables_node.mark_dirty().update();
+    });
+
+    top_row.append(drag_handle, up_btn, down_btn, input_elem, trash);
+    row.appendChild(top_row);
+
+    const summary_elem = make_elem("div", ["consu-summary"], {});
+    entry.summary_elem = summary_elem;
+    row.appendChild(summary_elem);
+
+    input_elem.addEventListener("input", () => consumables_node.mark_dirty().update());
+
+    document.getElementById("consumable-container").appendChild(row);
+    consumables_list.push(entry);
+    init_stat_dropdown(entry, Array.from(consumable_aliases.keys()), false, "Crafted", (selected) => {
+        const aliasVal = consumable_aliases.get(selected);
+        return typeof aliasVal === "string" ? aliasVal : selected;
+    });
+    input_elem.onclick = () => { if (!input_elem.value) entry.autoComplete?.start(); };
+    input_elem.focus();
+    return entry;
+}
+
+function resetConsumables() {
+    consumables_list = [];
+    const container = document.getElementById("consumable-container");
+    if (container) container.textContent = "";
+    consumables_node.mark_dirty().update();
+}
+
+let dragging_consumable = null;
+function init_consumable_drag() {
+    const container = document.getElementById("consumable-container");
+    if (!container) return;
+
+    function clear_drag_highlight() {
+        for (const el of container.getElementsByClassName("filter-dragged-over")) {
+            el.classList.remove("filter-dragged-over");
+        }
+    }
+
+    container.addEventListener("dragstart", function(e) {
+        if (!e.target?.classList?.contains("reorder-consumable")) {
+            e.preventDefault();
+            return;
+        }
+        const row_el = e.target.closest(".consumable-row");
+        const idx = Array.from(container.children).indexOf(row_el);
+        dragging_consumable = consumables_list[idx] || null;
+        if (dragging_consumable) {
+            dragging_consumable.div.classList.add("consu-dragging");
+            if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = "move";
+                e.dataTransfer.setData("text/plain", String(idx));
+            }
+        }
+    });
+
+    container.addEventListener("dragenter", (e) => e.preventDefault());
+    container.addEventListener("dragleave", (e) => e.preventDefault());
+
+    container.addEventListener("dragend", function(e) {
+        e.preventDefault();
+        clear_drag_highlight();
+        if (dragging_consumable) {
+            dragging_consumable.div.classList.remove("consu-dragging");
+        }
+        dragging_consumable = null;
+    });
+
+    container.addEventListener("dragover", function(e) {
+        e.preventDefault();
+        clear_drag_highlight();
+        if (!dragging_consumable) return;
+        const target_row = e.target.closest?.(".consumable-row");
+        if (target_row && target_row !== dragging_consumable.div) {
+            target_row.classList.add("filter-dragged-over");
+        }
+    });
+
+    container.addEventListener("drop", function(e) {
+        e.preventDefault();
+        clear_drag_highlight();
+        if (!dragging_consumable) return;
+        const target_row = e.target.closest?.(".consumable-row");
+        if (target_row && target_row !== dragging_consumable.div) {
+            reorder_consumable(dragging_consumable, Array.from(container.children).indexOf(target_row));
+        }
+        dragging_consumable.div.classList.remove("consu-dragging");
+        dragging_consumable = null;
+    });
 }
 
 window.onerror = function(message, source, lineno, colno, error) {
